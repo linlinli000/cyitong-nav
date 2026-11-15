@@ -51,13 +51,12 @@ export function replaySearch(scope: SearchScope, q: string): void {
   if (scope === 'site') {
     const input = document.querySelector<HTMLInputElement>('nav-search [data-role="input"]');
     if (input) {
-      input.value = q;
-      input.dispatchEvent(new Event('input', { bubbles: true }));
+      // 范围芯片只在 ctx 菜单开时渲染，切范围须经 nav-search 的回放事件
+      document.dispatchEvent(new CustomEvent('nav-search:replay-site', { detail: q }));
       input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      input.focus({ preventScroll: true });
       return;
     }
-    // 内容页没有搜索框：带 ?q= 回首页，nav-search 会预填并展开结果
+    // 内容页没有搜索框：带 ?q= 回首页，nav-search 会切站内范围预填
     location.href = `/?q=${encodeURIComponent(q)}`;
     return;
   }

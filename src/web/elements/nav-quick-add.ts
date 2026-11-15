@@ -6,8 +6,10 @@ import {
   MAX_PINS,
   QUICK_ADD_OPEN_EVENT,
   QUICK_STORE_CHANGED_EVENT,
+  loadHidden,
   loadPins,
   normalizeUrl,
+  saveHidden,
   savePins,
   type QuickSite,
 } from '../quick-bar/quick-store';
@@ -97,7 +99,11 @@ class NavQuickAdd extends HTMLElement {
     });
     this.dlg?.addEventListener('close', () => {
       unlockScroll();
-      this.opener?.focus({ preventScroll: true });
+      // 添加成功会同步重建磁贴行，opener 已脱离时改焦当前添加格
+      const target = this.opener?.isConnected
+        ? this.opener
+        : document.querySelector<HTMLElement>('[data-quick-add]');
+      target?.focus({ preventScroll: true });
     });
     this.querySelectorAll('[data-role="close"]').forEach((btn) =>
       btn.addEventListener('click', () => this.dlg?.close()),
@@ -210,6 +216,9 @@ class NavQuickAdd extends HTMLElement {
       stripWww(new URL(url).hostname);
     const item: QuickSite = { url, title, icon: this.iconFor(url) };
     if (!savePins([item, ...pins])) return this.showErr('保存失败，浏览器存储空间不足');
+    // 固定即解除"已移除"（同 togglePin 口径），否则取消固定后磁贴彻底消失
+    const hidden = loadHidden();
+    if (hidden.delete(url)) saveHidden(hidden);
     document.dispatchEvent(new CustomEvent(QUICK_STORE_CHANGED_EVENT));
     this.dlg?.close();
   }

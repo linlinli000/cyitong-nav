@@ -633,6 +633,7 @@ nav-sidebar {
   gap: 16px;
   margin: 0;
   padding: 0;
+  align-content: start;
 }
 
 .cat-grid > .link-tile {

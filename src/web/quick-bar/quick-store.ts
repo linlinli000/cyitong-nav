@@ -57,10 +57,18 @@ export function saveHidden(urls: Set<string>): void {
   storageSetJson(QUICK_HIDDEN_KEY, [...urls]);
 }
 
-/** 最近使用：记账来源 LinkCard/搜索结果/磁贴（统一 a[data-title]），仅要求字段齐全，协议由记账侧过滤 */
+/** 最近使用：记账来源 LinkCard/搜索结果/磁贴（统一 a[data-title]），与 loadPins 同口径清洗 */
 export function loadRecents(): QuickSite[] {
-  return storageGetJson<QuickSite[]>(RECENT_KEY, []).filter(
-    (r): r is QuickSite => Boolean(r && r.url && r.title && r.icon),
+  const raw = storageGetJson<QuickSite[]>(RECENT_KEY, []);
+  if (!Array.isArray(raw)) return [];
+  return raw.filter(
+    (r): r is QuickSite =>
+      !!r &&
+      typeof r.url === 'string' &&
+      isHttpUrl(r.url) &&
+      typeof r.title === 'string' &&
+      !!r.title &&
+      typeof r.icon === 'string',
   );
 }
 

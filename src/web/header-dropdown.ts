@@ -1,5 +1,6 @@
 /** TopBar 快捷下拉（[data-menu] 增强） */
 import { CloseGate } from './close-gate';
+import { announceOverlayOpen, onOverlayOpen } from './overlay';
 
 const PANEL_ATTR = 'data-menu-panel';
 const BTN_ATTR = 'data-menu-btn';
@@ -27,6 +28,7 @@ function openRoot(root: HTMLElement): void {
   roots.forEach(closeRoot);
   root.querySelector<HTMLElement>(`[${PANEL_ATTR}]`)?.classList.add('open');
   root.querySelector<HTMLElement>(`[${BTN_ATTR}]`)?.setAttribute('aria-expanded', 'true');
+  announceOverlayOpen('dropdown');
 }
 
 function closeRoot(root: HTMLElement): void {
@@ -70,6 +72,9 @@ roots.forEach((root) => {
 });
 
 document.addEventListener('click', () => closeAll());
+
+// 各浮层按钮 stopPropagation 会挡掉上面的 click 兜底，让位须走广播
+onOverlayOpen('dropdown', () => closeAll());
 
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;

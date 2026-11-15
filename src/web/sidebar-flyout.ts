@@ -148,11 +148,15 @@ export class SidebarFlyout {
   private openFor(target: Element, moveFocus: boolean): void {
     const group = target.closest<HTMLElement>('.sidebar-group');
     if (group) {
-      if (!this.shownFor(group)) this.openGroup(group, moveFocus);
+      // 回锚须撤销 pointerout 排期的关闭闸门
+      if (this.shownFor(group)) this.gate.cancel();
+      else this.openGroup(group, moveFocus);
       return;
     }
     const link = target.closest<HTMLElement>('.footer-link');
-    if (link && !this.shownFor(link)) this.openTip(link);
+    if (!link) return;
+    if (this.shownFor(link)) this.gate.cancel();
+    else this.openTip(link);
   }
 
   /** 组内指针移动会反复触发 pointerover，避免重复重建浮层 DOM */

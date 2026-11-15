@@ -12,6 +12,8 @@ class NavDialog extends HTMLElement {
   private onDocClick = (e: MouseEvent): void => {
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-entries], a[data-qr]');
     if (!a) return;
+    // 修饰键放行浏览器默认，qr 卡桌面才有直开出口
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     this.openFromData(toCardDataFromDataset(a.dataset));
   };

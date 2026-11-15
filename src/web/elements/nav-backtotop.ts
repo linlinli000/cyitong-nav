@@ -11,6 +11,8 @@ class NavBackToTop extends HTMLElement {
     this.btn?.classList.toggle('opacity-0', !show);
     this.btn?.classList.toggle('pointer-events-none', !show);
     this.btn?.classList.toggle('translate-y-2', !show);
+    // 隐形时移出 Tab 序，防回车误触回顶
+    if (this.btn) this.btn.tabIndex = show ? 0 : -1;
   };
 
   private onClick = (): void => {

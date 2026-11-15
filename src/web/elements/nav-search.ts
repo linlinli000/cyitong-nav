@@ -111,15 +111,29 @@ class NavSearch extends HTMLElement {
     this.closeCtxMenu();
   };
 
+  /** 顶栏历史回放站内条目（nav-search:replay-site）：切站内范围并回填 */
+  private onReplaySite = (e: Event): void => {
+    const q = (e as CustomEvent<string>).detail;
+    if (typeof q !== 'string' || !q.trim()) return;
+    this.switchScope('site');
+    this.query = q;
+    if (this.input) {
+      this.input.value = q;
+      this.input.focus({ preventScroll: true });
+    }
+    this.updateDropdown();
+  };
+
   connectedCallback(): void {
     this.records = this.readIndex();
     this.engineIdx = loadEngineIdx(this.scope);
     this.history = readHistory(this.scope);
     this.cacheRefs();
     this.applyScopeState();
-    // /?q=xxx（JSON-LD SearchAction）预填展开
+    // ?q=（JSON-LD SearchAction）语义即站内搜索，先切范围再填
     const urlQ = new URLSearchParams(location.search).get('q');
     if (urlQ) {
+      this.switchScope('site');
       this.query = urlQ;
       if (this.input) this.input.value = urlQ;
       this.updateDropdown();
@@ -138,14 +152,16 @@ class NavSearch extends HTMLElement {
     this.addEventListener('keydown', this.onKeydown);
     document.addEventListener('keydown', this.onDocKeydown);
     document.addEventListener('click', this.onDocClick);
+    document.addEventListener('nav-search:replay-site', this.onReplaySite);
   }
 
   disconnectedCallback(): void {
     this.stopFades.forEach((stop) => stop());
     this.stopFades = [];
-    clearTimeout(this.sugTimer);
+    this.invalidateSugs();
     document.removeEventListener('keydown', this.onDocKeydown);
     document.removeEventListener('click', this.onDocClick);
+    document.removeEventListener('nav-search:replay-site', this.onReplaySite);
   }
 
   private readIndex(): SiteRecord[] {
@@ -428,8 +444,10 @@ class NavSearch extends HTMLElement {
 
   private scheduleSuggest(): void {
     clearTimeout(this.sugTimer);
-    this.renderSuggest();
     const q = this.query.trim();
+    // 跨查询不展示陈旧联想，防 Enter 搜旧词
+    if (q !== this.sugQuery) this.sugs = [];
+    this.renderSuggest();
     if (!q || q === this.sugQuery) return;
     this.sugTimer = setTimeout(() => this.fetchSuggest(q), 300);
   }
@@ -443,17 +461,19 @@ class NavSearch extends HTMLElement {
     const script = document.createElement('script');
     const cleanup = (): void => {
       script.remove();
-      delete globalWin[cbName];
+      // 留空函数：百度响应无 typeof 守卫，delete 后迟到调用会抛 ReferenceError
+      globalWin[cbName] = () => {};
     };
     const done = (words: string[]): void => {
       if (gen !== this.sugGen) return;
-      this.sugQuery = q;
       this.sugs = words;
+      // 失败不缓存，同词可重试
+      if (words.length > 0) this.sugQuery = q;
       if (q === this.query.trim()) this.renderSuggest();
     };
     // 超时兜底：回落保底行
     setTimeout(() => {
-      if (globalWin[cbName]) {
+      if (script.isConnected) {
         cleanup();
         done([]);
       }
@@ -474,7 +494,15 @@ class NavSearch extends HTMLElement {
     const d = this.dropdown!;
     this.panel = 'suggest';
     if (this.sugs.length === 0) {
-      this.hideDropdown();
+      const engine = ENGINES[this.scope][this.engineIdx];
+      const mode = engine.modes?.[this.modeIdx];
+      d.innerHTML = `
+        <div role="option" aria-selected="false" aria-disabled="true" class="flex items-center gap-3 px-4 py-3 text-sm text-muted">
+          ${iconEl('search', 'h-4 w-4')}
+          <span>按回车在 <span class="text-brand">${engine.name}</span> 中搜索${mode ? `<span class="text-brand">${escapeHtml(mode.label)}</span>` : ''}「<span class="text-ink">${escapeHtml(this.query.trim())}</span>」</span>
+        </div>${this.footerHtml('跳转')}`;
+      this.rowEls = [];
+      this.showDropdown();
       return;
     }
     const tokens = queryTokens(this.query);
@@ -499,7 +527,7 @@ class NavSearch extends HTMLElement {
   /** 底部键盘提示；kbd 键帽样式在 base.css */
   private footerHtml(enterLabel: string): string {
     return `
-      <div class="sticky bottom-0 z-10 hidden items-center gap-4 border-t border-line/60 bg-float px-3 py-1.5 text-note text-muted md:flex">
+      <div class="sticky bottom-0 z-(--z-content) hidden items-center gap-4 border-t border-line/60 bg-float px-3 py-1.5 text-note text-muted md:flex">
         <span class="flex items-center gap-1.5"><kbd>↑</kbd><kbd>↓</kbd>切换</span>
         <span class="flex items-center gap-1.5"><kbd>Enter</kbd>${enterLabel}</span>
       </div>`;
@@ -567,7 +595,7 @@ class NavSearch extends HTMLElement {
     this.cursor = -1;
     this.panel = 'history';
     d.innerHTML = `
-      <div class="sticky top-0 z-10 flex items-center justify-between border-b border-line/60 bg-float px-3 py-2 text-note text-muted">
+      <div class="sticky top-0 z-(--z-content) flex items-center justify-between border-b border-line/60 bg-float px-3 py-2 text-note text-muted">
         <span>最近搜索</span>
         <button type="button" data-clear-history class="rounded px-1.5 py-0.5 transition-colors hover:text-ink">清空</button>
       </div>
@@ -590,6 +618,7 @@ class NavSearch extends HTMLElement {
 
   private showDropdown(): void {
     if (!this.dropdown) return;
+    this.closeCtxMenu();
     this.dropdown.hidden = false;
     this.input?.setAttribute('aria-expanded', 'true');
   }
@@ -597,6 +626,9 @@ class NavSearch extends HTMLElement {
   private hideDropdown(): void {
     if (!this.dropdown) return;
     this.dropdown.hidden = true;
+    this.cursor = -1;
+    this.rowEls = [];
+    this.panel = 'results';
     this.input?.setAttribute('aria-expanded', 'false');
     this.input?.removeAttribute('aria-activedescendant');
     // 作废在途联想，防迟到响应顶回面板
