@@ -368,7 +368,7 @@ header [data-ghost]:hover {
   .doc-page {
     max-width: 56rem;
     margin-inline: auto;
-    padding: 1.25rem;
+    padding: 1rem;
     border-radius: var(--r-lg);
     background: var(--color-card);
     box-shadow: var(--nav-shadow);
@@ -459,6 +459,7 @@ header [data-ghost]:hover {
     /* 叠层 fill：field 底会在块内挖洞 */
     background: var(--color-fill);
     font-family: var(--font-sans);
+    white-space: pre-wrap;
     overflow-x: auto;
   }
   .doc-page pre code {
@@ -506,7 +507,7 @@ header [data-ghost]:hover {
   /* 参考站强调块：左竖条 + 浅底 */
   .doc-page blockquote {
     margin: 1.5rem 0;
-    padding: 0.9375rem 1.25rem 0.9375rem 1.75rem;
+    padding: 0.875rem 1rem 0.875rem 1.25rem;
     border-left: 5px solid var(--color-divider);
   }
   .doc-page blockquote > :first-child {
@@ -529,7 +530,7 @@ header [data-ghost]:hover {
     margin-top: 0.25rem;
   }
   .doc-page .doc-tutorial {
-    padding: 1rem 1.25rem;
+    padding: 1rem;
   }
   .doc-page .doc-tutorial h3 {
     display: flex;
@@ -546,10 +547,22 @@ header [data-ghost]:hover {
   }
   .doc-page .doc-facts {
     margin: 1.25rem 0 0;
-    padding: 1.15rem 1.25rem;
+    padding: 1rem;
     color: var(--color-ink);
     font-size: var(--text-body);
     line-height: 1.8;
+  }
+  /* 桌面宽裕内边距 */
+  @media (min-width: 640px) {
+    .doc-page blockquote {
+      padding: 0.9375rem 1.25rem 0.9375rem 1.75rem;
+    }
+    .doc-page .doc-tutorial {
+      padding: 1rem 1.25rem;
+    }
+    .doc-page .doc-facts {
+      padding: 1.15rem 1.25rem;
+    }
   }
   .doc-page .doc-fact {
     display: grid;
