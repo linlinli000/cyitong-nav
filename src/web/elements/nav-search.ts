@@ -1,4 +1,4 @@
-/** <nav-search>：站内/引擎搜索、历史、键盘导航 */
+/** <nav-search>：站内/引擎搜索、引擎联想、历史、键盘导航 */
 import {
   ENGINES,
   SCOPE_TABS,
@@ -6,6 +6,7 @@ import {
   isSearchScope,
   placeholderFor,
   type SearchScope,
+  type SuggestSource,
 } from '../../config/search-engines';
 import { queryTokens, searchSites, type SiteRecord } from '../shared/search-utils';
 import { NAV_OPEN_CARD_EVENT, toCardData, toCardDataHtml } from '../shared/card-attrs';
@@ -50,6 +51,26 @@ function markHit(text: string, tokens: string[]): string {
   return out + escapeHtml(text.slice(last));
 }
 
+function extractSugs(shape: SuggestSource['shape'], data: unknown): string[] {
+  const out: string[] = [];
+  if (shape === 'su') {
+    const sugs = (data as { s?: unknown }).s;
+    if (Array.isArray(sugs)) out.push(...sugs.filter((w): w is string => typeof w === 'string'));
+  } else if (shape === 'pair') {
+    if (Array.isArray(data) && Array.isArray(data[1])) {
+      out.push(...data[1].filter((w): w is string => typeof w === 'string'));
+    }
+  } else {
+    const results = (data as { AS?: { Results?: { Suggests?: { Txt?: unknown }[] }[] } }).AS?.Results;
+    for (const r of results ?? []) {
+      for (const s of r.Suggests ?? []) {
+        if (typeof s.Txt === 'string') out.push(s.Txt);
+      }
+    }
+  }
+  return [...new Set(out)].slice(0, 8);
+}
+
 class NavSearch extends HTMLElement {
   private scope: SearchScope = loadScope();
   private engineIdx = 0;
@@ -60,7 +81,12 @@ class NavSearch extends HTMLElement {
   private tokens: string[] = [];
   private history: string[] = [];
   private cursor = -1;
-  private rowEls: HTMLAnchorElement[] = [];
+  private rowEls: HTMLElement[] = [];
+  private panel: 'history' | 'results' | 'suggest' = 'results';
+  private sugs: string[] = [];
+  private sugQuery = '';
+  private sugTimer: ReturnType<typeof setTimeout> | undefined;
+  private sugGen = 0;
 
   private input: HTMLInputElement | null = null;
   private dropdown: HTMLElement | null = null;
@@ -117,6 +143,7 @@ class NavSearch extends HTMLElement {
   disconnectedCallback(): void {
     this.stopFades.forEach((stop) => stop());
     this.stopFades = [];
+    clearTimeout(this.sugTimer);
     document.removeEventListener('keydown', this.onDocKeydown);
     document.removeEventListener('click', this.onDocClick);
   }
@@ -287,9 +314,17 @@ class NavSearch extends HTMLElement {
       this.doSearch();
       return;
     }
+    const sugBtn = t.closest<HTMLButtonElement>('button[data-sug]');
+    if (sugBtn) {
+      this.query = sugBtn.dataset.sug ?? '';
+      if (this.input) this.input.value = this.query;
+      this.cursor = -1;
+      this.doSearch();
+      return;
+    }
     const histBtn = t.closest<HTMLButtonElement>('[data-history]');
     if (histBtn) {
-      this.replayHistory(histBtn.dataset.history ?? '');
+      this.applyHistory(histBtn.dataset.history ?? '');
       return;
     }
     if (t.closest('[data-clear-history]')) {
@@ -352,6 +387,7 @@ class NavSearch extends HTMLElement {
     this.query = '';
     this.cursor = -1;
     if (this.input) this.input.value = '';
+    this.invalidateSugs();
     this.hideDropdown();
     this.applyScopeState();
   }
@@ -360,6 +396,8 @@ class NavSearch extends HTMLElement {
     this.engineIdx = i;
     saveEngineIdx(this.scope, i);
     this.applyScopeState();
+    this.invalidateSugs();
+    if (this.query.trim()) this.updateDropdown();
   }
 
   private setMode(i: number): void {
@@ -382,21 +420,103 @@ class NavSearch extends HTMLElement {
       this.renderResults();
       this.showDropdown();
     } else {
-      const engine = ENGINES[this.scope][this.engineIdx];
-      const mode = engine.modes?.[this.modeIdx];
-      this.dropdown.innerHTML = `
-        <div role="option" aria-selected="false" aria-disabled="true" class="flex items-center gap-3 px-4 py-3 text-sm text-muted">
-          ${iconEl('search', 'h-4 w-4')}
-          <span>按回车在 <span class="text-brand">${engine.name}</span> 中搜索${mode ? `<span class="text-brand">${escapeHtml(mode.label)}</span>` : ''}「<span class="text-ink">${escapeHtml(this.query)}</span>」</span>
-        </div>`;
-      this.showDropdown();
+      this.scheduleSuggest();
     }
+  }
+
+  // ── 引擎联想 ──
+
+  private scheduleSuggest(): void {
+    clearTimeout(this.sugTimer);
+    this.renderSuggest();
+    const q = this.query.trim();
+    if (!q || q === this.sugQuery) return;
+    this.sugTimer = setTimeout(() => this.fetchSuggest(q), 300);
+  }
+
+  private fetchSuggest(q: string): void {
+    const src = ENGINES[this.scope][this.engineIdx]?.suggest;
+    if (!src) return;
+    const gen = ++this.sugGen;
+    const cbName = `navSugCb${gen}`;
+    const globalWin = window as unknown as Record<string, unknown>;
+    const script = document.createElement('script');
+    const cleanup = (): void => {
+      script.remove();
+      delete globalWin[cbName];
+    };
+    const done = (words: string[]): void => {
+      if (gen !== this.sugGen) return;
+      this.sugQuery = q;
+      this.sugs = words;
+      if (q === this.query.trim()) this.renderSuggest();
+    };
+    // 超时兜底：回落保底行
+    setTimeout(() => {
+      if (globalWin[cbName]) {
+        cleanup();
+        done([]);
+      }
+    }, 4000);
+    globalWin[cbName] = (data: unknown) => {
+      cleanup();
+      done(extractSugs(src.shape, data));
+    };
+    script.onerror = () => {
+      cleanup();
+      done([]);
+    };
+    script.src = src.url.replace('{q}', encodeURIComponent(q)).replace('{cb}', cbName);
+    document.head.append(script);
+  }
+
+  private renderSuggest(): void {
+    const d = this.dropdown!;
+    this.panel = 'suggest';
+    if (this.sugs.length === 0) {
+      this.hideDropdown();
+      return;
+    }
+    const tokens = queryTokens(this.query);
+    d.innerHTML = `
+      ${this.sugs
+        .map(
+          (sug, i) => `
+          <button type="button" role="option" aria-selected="false" id="nav-search-opt-${i}"
+            data-sug="${escapeHtml(sug)}"
+            class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-ink transition-colors hover:bg-surface/60">
+            <span class="shrink-0 text-muted">${iconEl('search', 'h-3.5 w-3.5')}</span>
+            <span class="min-w-0 truncate">${markHit(sug, tokens)}</span>
+          </button>`,
+        )
+        .join('')}
+      ${this.footerHtml('跳转')}`;
+    this.rowEls = [...d.querySelectorAll<HTMLButtonElement>('button[data-sug]')];
+    this.applyCursor();
+    this.showDropdown();
+  }
+
+  /** 底部键盘提示；kbd 键帽样式在 base.css */
+  private footerHtml(enterLabel: string): string {
+    return `
+      <div class="sticky bottom-0 z-10 hidden items-center gap-4 border-t border-line/60 bg-float px-3 py-1.5 text-note text-muted md:flex">
+        <span class="flex items-center gap-1.5"><kbd>↑</kbd><kbd>↓</kbd>切换</span>
+        <span class="flex items-center gap-1.5"><kbd>Enter</kbd>${enterLabel}</span>
+      </div>`;
+  }
+
+  private invalidateSugs(): void {
+    clearTimeout(this.sugTimer);
+    this.sugGen++;
+    this.sugs = [];
+    this.sugQuery = '';
   }
 
   private renderResults(): void {
     const d = this.dropdown!;
+    this.panel = 'results';
     if (this.results.length === 0) {
-      d.innerHTML = `<div class="px-4 py-10 text-center text-sm text-muted">未找到相关链接，试试换个关键词</div>`;
+      d.innerHTML = `<div class="px-4 py-10 text-center text-sm text-muted">未找到相关链接，试试换个关键词</div>${this.footerHtml('跳转')}`;
       this.rowEls = [];
       return;
     }
@@ -420,7 +540,8 @@ class NavSearch extends HTMLElement {
           </span>
         </a>`,
       )
-      .join('');
+      .join('')
+      + this.footerHtml('跳转');
     this.rowEls = [...d.querySelectorAll<HTMLAnchorElement>('a[data-title]')];
     this.applyCursor();
   }
@@ -443,10 +564,10 @@ class NavSearch extends HTMLElement {
       this.hideDropdown();
       return;
     }
-    this.rowEls = [];
     this.cursor = -1;
+    this.panel = 'history';
     d.innerHTML = `
-      <div class="flex items-center justify-between px-3 py-2 text-note text-muted">
+      <div class="sticky top-0 z-10 flex items-center justify-between border-b border-line/60 bg-float px-3 py-2 text-note text-muted">
         <span>最近搜索</span>
         <button type="button" data-clear-history class="rounded px-1.5 py-0.5 transition-colors hover:text-ink">清空</button>
       </div>
@@ -461,7 +582,9 @@ class NavSearch extends HTMLElement {
           </button>`,
         )
         .join('')}
+      ${this.footerHtml(this.scope === 'site' ? '填入' : '跳转')}
     `;
+    this.rowEls = [...d.querySelectorAll<HTMLButtonElement>('button[data-history]')];
     this.showDropdown();
   }
 
@@ -476,13 +599,15 @@ class NavSearch extends HTMLElement {
     this.dropdown.hidden = true;
     this.input?.setAttribute('aria-expanded', 'false');
     this.input?.removeAttribute('aria-activedescendant');
+    // 作废在途联想，防迟到响应顶回面板
+    clearTimeout(this.sugTimer);
+    this.sugGen++;
   }
 
   // ── 键盘导航与搜索动作 ──
 
   private moveCursor(dir: number): void {
-    if (this.scope !== 'site') return;
-    const n = this.results.length;
+    const n = this.rowEls.length;
     if (n === 0) return;
     this.cursor = (this.cursor + dir + n) % n;
     this.applyCursor();
@@ -490,6 +615,14 @@ class NavSearch extends HTMLElement {
   }
 
   private doSearch(): void {
+    if (this.panel === 'history') {
+      // 须先于空查询守卫：历史面板下输入框为空
+      const picked = this.rowEls[this.cursor]?.getAttribute('data-history') ?? this.history[0];
+      if (picked) {
+        this.applyHistory(picked);
+        return;
+      }
+    }
     const q = this.query.trim();
     if (!q) return;
     this.closeCtxMenu();
@@ -499,9 +632,14 @@ class NavSearch extends HTMLElement {
       if (target) this.openResult(target);
     } else {
       const engine = ENGINES[this.scope][this.engineIdx];
-      window.open(engineUrlFor(engine, this.modeIdx, q), '_blank', 'noopener');
+      const sug = this.cursor >= 0 ? (this.rowEls[this.cursor] as HTMLButtonElement | undefined)?.dataset.sug : undefined;
+      if (sug) {
+        this.query = sug;
+        if (this.input) this.input.value = sug;
+      }
+      window.open(engineUrlFor(engine, this.modeIdx, this.query.trim()), '_blank', 'noopener');
     }
-    this.saveHistory(q);
+    this.saveHistory(this.query.trim());
     this.hideDropdown();
   }
 
@@ -516,12 +654,17 @@ class NavSearch extends HTMLElement {
     if (!open.defaultPrevented) window.open(r.url, '_blank', 'noopener');
   }
 
-  private replayHistory(q: string): void {
+  /** 站内只回填待选；其余范围回填后直接搜索 */
+  private applyHistory(q: string): void {
     this.query = q;
     if (this.input) this.input.value = q;
     this.cursor = -1;
-    // 历史回放须重算结果：空查询聚焦时 results 为空，直接 doSearch 会落空
-    this.updateDropdown();
+    if (this.scope === 'site') {
+      this.updateDropdown();
+      return;
+    }
+    // 先离位 panel，防 doSearch 重入历史分支
+    this.panel = 'results';
     this.doSearch();
   }
 

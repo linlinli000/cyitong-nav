@@ -2,12 +2,20 @@
 
 export type SearchScope = 'site' | 'search' | 'community' | 'literature';
 
+/** 联想词 JSONP 端点（{q}=关键词、{cb}=回调名）；仅『搜索』范围配置 */
+export interface SuggestSource {
+  url: string;
+  /** 形态：su={s:[…]} / pair=[q,[…]] / bing=AS.Results[].Suggests[].Txt */
+  shape: 'su' | 'pair' | 'bing';
+}
+
 export interface Engine {
   name: string;
   url: string;
   icon: string;
   /** 按类型检索 */
   modes?: EngineMode[];
+  suggest?: SuggestSource;
 }
 
 export interface EngineMode {
@@ -37,9 +45,27 @@ export function isSearchScope(s: string | undefined): s is SearchScope {
 export const ENGINES: Record<SearchScope, Engine[]> = {
   site: [],
   search: [
-    { name: 'Bing', url: 'https://www.bing.com/search?q={q}', icon: 'microsoftbing' },
-    { name: 'Google', url: 'https://www.google.com/search?q={q}', icon: 'google' },
-    { name: '百度', url: 'https://www.baidu.com/s?wd={q}', icon: 'baidu' },
+    {
+      name: 'Bing',
+      url: 'https://www.bing.com/search?q={q}',
+      icon: 'microsoftbing',
+      suggest: { url: 'https://api.bing.com/qsonhs.aspx?type=cb&q={q}&cb={cb}', shape: 'bing' },
+    },
+    {
+      name: 'Google',
+      url: 'https://www.google.com/search?q={q}',
+      icon: 'google',
+      suggest: {
+        url: 'https://suggestqueries.google.com/complete/search?client=firefox&q={q}&callback={cb}',
+        shape: 'pair',
+      },
+    },
+    {
+      name: '百度',
+      url: 'https://www.baidu.com/s?wd={q}',
+      icon: 'baidu',
+      suggest: { url: 'https://suggestion.baidu.com/su?wd={q}&cb={cb}&ie=utf-8', shape: 'su' },
+    },
     { name: '搜狗', url: 'https://www.sogou.com/web?query={q}', icon: 'sogou' },
   ],
   community: [
