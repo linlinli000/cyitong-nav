@@ -2,7 +2,7 @@
 import type { Link } from '../content.config';
 import { Icon } from 'astro-icon/components';
 import { toCardData, toDataAttrs } from '../web/shared/card-attrs';
-import { iconPath } from '../web/shared/icon-path';
+import { iconUrl } from '../web/shared/icon-path';
 import { siteIconHtml } from '../web/shared/site-icon';
 
 interface Props {
@@ -15,7 +15,7 @@ const { categoryId, sub, link } = Astro.props;
 const card = toCardData({
   title: link.title,
   url: link.url,
-  icon: iconPath(categoryId, link.id),
+  icon: iconUrl(categoryId, link.id),
   qr: link.qr,
   qrNote: link.qrNote,
   entries: link.entries,
@@ -37,10 +37,10 @@ const cardAttrs = toDataAttrs(card);
     <span
       class="icon-glow"
       aria-hidden="true"
-      style={`--glow: url('${iconPath(categoryId, link.id)}')`}
+      style={`--glow: url('${iconUrl(categoryId, link.id)}')`}
     ></span>
     <Fragment
-      set:html={siteIconHtml(iconPath(categoryId, link.id), link.title, 'tile-icon', { size: 40 })}
+      set:html={siteIconHtml(iconUrl(categoryId, link.id), link.title, 'tile-icon', { size: 40 })}
     />
   </span>
   <span class="tile-body">

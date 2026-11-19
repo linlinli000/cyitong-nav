@@ -3,7 +3,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { execSync } from 'node:child_process';
 import type { SiteRecord } from '../web/shared/search-utils';
-import { iconPath } from '../web/shared/icon-path';
+import { iconUrl } from '../web/shared/icon-path';
 
 /** 收录数据最后提交日期（构建期读 git ） */
 export const lastUpdated = execSync('git log -1 --format=%cs -- src/content/sites', {
@@ -27,7 +27,7 @@ export async function getSiteData(): Promise<SiteData> {
         catId: c.data.id,
         catName: c.data.name,
         subName: s.name,
-        icon: iconPath(c.data.id, l.id),
+        icon: iconUrl(c.data.id, l.id),
       })),
     ),
   );

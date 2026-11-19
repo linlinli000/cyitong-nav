@@ -1,5 +1,7 @@
+import { versionedIcon } from '../web/shared/icon-path';
+
 /** 顶栏快捷下拉（翻译 / 网盘 / 邮箱）的数据 */
-export const TOOLS = [
+const RAW_TOOLS = [
   {
     id: 'translate',
     label: '翻译',
@@ -56,3 +58,8 @@ export const TOOLS = [
     ],
   },
 ] as const;
+
+export const TOOLS = RAW_TOOLS.map((g) => ({
+  ...g,
+  items: g.items.map((it) => ({ ...it, icon: versionedIcon(it.icon) })),
+}));
