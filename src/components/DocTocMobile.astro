@@ -1,0 +1,40 @@
+---
+import { Icon } from 'astro-icon/components';
+
+interface Heading {
+  id: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  totalLinks: number;
+  categoryCount: number;
+  lastUpdated: string;
+}
+
+const { headings, totalLinks, categoryCount, lastUpdated } = Astro.props;
+---
+
+<details class="doc-toc-mobile">
+  <summary>
+    <span class="doc-toc-mobile-title"><span class="doc-aside-bar"></span>本页目录 · 数据概览</span>
+    <Icon
+      name="lucide:chevron-down"
+      class="doc-toc-mobile-chevron h-4 w-4 shrink-0 text-muted"
+      aria-hidden="true"
+    />
+  </summary>
+  <nav class="doc-toc" aria-label="本页目录">
+    <ol>
+      {headings.map((h) => (
+        <li><a href={`#${h.id}`}>{h.text}</a></li>
+      ))}
+    </ol>
+  </nav>
+  <dl class="doc-stats">
+    <div><dt>收录站点</dt><dd>{totalLinks}</dd></div>
+    <div><dt>分类</dt><dd>{categoryCount}</dd></div>
+    <div><dt>更新于</dt><dd class="text-brand">{lastUpdated}</dd></div>
+  </dl>
+</details>

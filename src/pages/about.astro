@@ -1,14 +1,24 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { getSiteData } from '../lib/site-data';
+import { getSiteData, lastUpdated } from '../lib/site-data';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import DocAside from '../components/DocAside.astro';
+import DocTocMobile from '../components/DocTocMobile.astro';
 
 const { categories, totalLinks } = await getSiteData();
+
+const ABOUT_TOC = [
+  { id: 'usage', text: '使用说明' },
+  { id: 'tutorial', text: '首页设置' },
+  { id: 'faq', text: '常见问题' },
+  { id: 'notes', text: '维护与隐私' },
+  { id: 'disclaimer', text: '免责声明' },
+];
 
 interface Fact {
   icon: string;
   label: string;
-  text: string;
+  text: string | FaqPart[];
 }
 
 interface Use {
@@ -70,12 +80,23 @@ const PRIVACY_FACTS: Fact[] = [
   {
     icon: 'lucide:clock',
     label: '更新节奏',
-    text: '更新与纠错由维护者课余时间处理，无法保证即时响应。',
+    text: [
+      '更新与纠错由维护者课余时间处理，无法保证即时响应。收录数据最近更新于 ',
+      { text: lastUpdated, class: 'text-brand' },
+      '。',
+    ],
   },
   {
     icon: 'lucide:database',
     label: '数据与托管',
-    text: '链接数据是仓库中各分类的 YAML 文件；构建生成静态页面，无后端、无数据库、无账号。',
+    text: [
+      '链接数据是仓库中各分类的 ',
+      {
+        text: 'YAML 文件',
+        href: 'https://github.com/linlinli000/cyitong-nav/tree/main/src/content/sites',
+      },
+      '；构建生成静态页面，无后端、无数据库、无账号。',
+    ],
   },
   {
     icon: 'lucide:shield-check',
@@ -107,25 +128,25 @@ const DISCLAIMER_FACTS: Fact[] = [
   },
 ];
 
-type FaqPart = string | { text: string; href: string };
+type FaqPart = string | { text: string; href: string } | { text: string; class: string };
 
 interface Faq {
   icon: string;
   q: string;
-  a: string | FaqPart[];
+  a?: string | FaqPart[];
   points?: string[];
   note?: string;
 }
 
-// 答复里的链接写在句子中间，故按片段顺序渲染
-const parts = (a: Faq['a']): FaqPart[] => (typeof a === 'string' ? [a] : a);
+// 链接写在句子中间，故按片段顺序渲染
+const parts = (a: Faq['a']): FaqPart[] => (typeof a === 'string' ? [a] : (a ?? []));
 
 const FAQS: Faq[] = [
   {
     icon: 'lucide:search',
-    q: '搜不到某个站点怎么办？',
+    q: '站内搜不到某个站点怎么办？',
     a: [
-      '站内搜索匹配的是本站已收录条目的名称、分类与简介，不含站点内部的页面内容。若站内确实没有，可前往',
+      '若站内没有收录，可前往',
       { text: '投稿与反馈', href: '/contribute/' },
       '页面提交。',
     ],
@@ -133,7 +154,6 @@ const FAQS: Faq[] = [
   {
     icon: 'lucide:link',
     q: '链接打不开怎么办？',
-    a: '按下面三类依次排查，多数情况能自行判断。',
     points: [
       '海外站点（ChatGPT、Google Scholar、Z-Library 等）：需要国际网络出口，打不开与条目本身是否有效无关；换镜像也没用，镜像同样在海外。',
       '仅校内网可达的系统（一卡通、校园网认证）：在校外通常打不开，连上校园网即可。',
@@ -144,7 +164,7 @@ const FAQS: Faq[] = [
   {
     icon: 'lucide:smartphone',
     q: '有 App 或小程序吗？',
-    a: '没有。本站只有网页版，手机浏览器可直接使用，也可通过浏览器的「添加到主屏幕」建为桌面图标。',
+    a: '没有。手机浏览器可直接使用，也可通过浏览器的「添加到主屏幕」建为桌面图标。',
   },
 ];
 ---
@@ -157,6 +177,7 @@ const FAQS: Faq[] = [
   totalLinks={totalLinks}
 >
   <main class="py-6">
+    <div class="doc-layout">
     <article class="doc-page">
       <header class="doc-hero">
         <h1>关于本站</h1>
@@ -164,6 +185,13 @@ const FAQS: Faq[] = [
           成医通由学生维护，属第三方非官方站点，与成都医学院无隶属关系。本站收录成医师生常用的站点，按分类整理于一页，免去逐个收藏与翻找。
         </p>
       </header>
+
+      <DocTocMobile
+        headings={ABOUT_TOC}
+        totalLinks={totalLinks}
+        categoryCount={categories.length}
+        lastUpdated={lastUpdated}
+      />
 
       <h2 id="usage">使用说明</h2>
       {
@@ -221,13 +249,19 @@ const FAQS: Faq[] = [
                   aria-hidden="true"
                 />
               </summary>
-              <p class="text-muted">
-                {
-                  parts(item.a).map((part) =>
-                    typeof part === 'string' ? part : <a href={part.href}>{part.text}</a>
-                  )
-                }
-              </p>
+              {parts(item.a).length > 0 && (
+                <p class="text-muted">
+                  {
+                    parts(item.a).map((part) =>
+                      typeof part === 'string' ? part : 'href' in part ? (
+                        <a href={part.href}>{part.text}</a>
+                      ) : (
+                        <span class={part.class}>{part.text}</span>
+                      )
+                    )
+                  }
+                </p>
+              )}
               {item.points && (
                 <ol class="text-muted">
                   {item.points.map((point) => (
@@ -250,7 +284,20 @@ const FAQS: Faq[] = [
                 <Icon name={fact.icon} class="h-4 w-4" aria-hidden="true" />
               </span>
               <strong>{fact.label}</strong>
-              <p>{fact.text}</p>
+              <p>
+                {parts(fact.text).map((part) =>
+                  typeof part === 'string' ? part : 'href' in part ? (
+                    <a
+                      href={part.href}
+                      {...(part.href.startsWith('http')
+                        ? { target: '_blank', rel: 'noopener noreferrer' }
+                        : {})}
+                    >{part.text}</a>
+                  ) : (
+                    <span class={part.class}>{part.text}</span>
+                  )
+                )}
+              </p>
             </div>
           ))
         }
@@ -265,12 +312,32 @@ const FAQS: Faq[] = [
                 <Icon name={fact.icon} class="h-4 w-4" aria-hidden="true" />
               </span>
               <strong>{fact.label}</strong>
-              <p>{fact.text}</p>
+              <p>
+                {parts(fact.text).map((part) =>
+                  typeof part === 'string' ? part : 'href' in part ? (
+                    <a
+                      href={part.href}
+                      {...(part.href.startsWith('http')
+                        ? { target: '_blank', rel: 'noopener noreferrer' }
+                        : {})}
+                    >{part.text}</a>
+                  ) : (
+                    <span class={part.class}>{part.text}</span>
+                  )
+                )}
+              </p>
             </div>
           ))
         }
       </div>
 
     </article>
+    <DocAside
+      headings={ABOUT_TOC}
+      totalLinks={totalLinks}
+      categoryCount={categories.length}
+      lastUpdated={lastUpdated}
+    />
+    </div>
   </main>
 </SiteLayout>

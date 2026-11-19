@@ -1,8 +1,14 @@
 /** 站点数据读取口（服务端专用） */
 
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { execSync } from 'node:child_process';
 import type { SiteRecord } from '../web/shared/search-utils';
 import { iconPath } from '../web/shared/icon-path';
+
+/** 收录数据最后提交日期（构建期读 git ） */
+export const lastUpdated = execSync('git log -1 --format=%cs -- src/content/sites', {
+  encoding: 'utf8',
+}).trim();
 
 export interface SiteData {
   categories: CollectionEntry<'sites'>[];

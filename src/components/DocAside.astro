@@ -1,0 +1,68 @@
+---
+interface Heading {
+  id: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  totalLinks: number;
+  categoryCount: number;
+  lastUpdated: string;
+}
+
+const { headings, totalLinks, categoryCount, lastUpdated } = Astro.props;
+---
+
+<aside class="doc-aside">
+  <div class="doc-aside-card">
+    <p class="doc-aside-header"><span class="doc-aside-bar"></span>本页目录</p>
+    <nav class="doc-toc" aria-label="本页目录">
+      <ol>
+        {headings.map((h) => (
+          <li><a href={`#${h.id}`} data-toc-link>{h.text}</a></li>
+        ))}
+      </ol>
+    </nav>
+  </div>
+
+  <div class="doc-aside-card">
+    <p class="doc-aside-header"><span class="doc-aside-bar"></span>数据概览</p>
+    <dl class="doc-stats">
+      <div><dt>收录站点</dt><dd>{totalLinks}</dd></div>
+      <div><dt>分类</dt><dd>{categoryCount}</dd></div>
+      <div><dt>更新于</dt><dd class="text-brand">{lastUpdated}</dd></div>
+    </dl>
+  </div>
+</aside>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+  const heads = links
+    .map((a) => document.getElementById(a.getAttribute('href')!.slice(1)))
+    .filter((el): el is HTMLElement => el !== null);
+
+  const setActive = (id: string) => {
+    for (const a of links) a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
+  };
+
+  const OFFSET = 120;
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    let current = heads[0]?.id;
+    for (const h of heads) if (h.getBoundingClientRect().top <= OFFSET) current = h.id;
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) {
+      current = heads[heads.length - 1]?.id ?? current;
+    }
+    if (current) setActive(current);
+  };
+  const onScroll = () => {
+    if (!ticking) {
+      ticking = true;
+      requestAnimationFrame(update);
+    }
+  };
+  document.addEventListener('scroll', onScroll, { passive: true });
+  update();
+</script>

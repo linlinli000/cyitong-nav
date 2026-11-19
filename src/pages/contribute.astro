@@ -1,11 +1,17 @@
 ---
 import { Icon } from 'astro-icon/components';
-import { getSiteData } from '../lib/site-data';
+import { getSiteData, lastUpdated } from '../lib/site-data';
 import SiteLayout from '../layouts/SiteLayout.astro';
+import DocAside from '../components/DocAside.astro';
+import DocTocMobile from '../components/DocTocMobile.astro';
 
 const { categories, totalLinks } = await getSiteData();
 
-// 本页只列收录条件，全站收录标准与准入原则亦见 /about
+const CONTRIBUTE_TOC = [
+  { id: 'criteria', text: '收录条件' },
+  { id: 'submit', text: '提交方式' },
+];
+
 const RULES = [
   '优先收录公网可直达的站点；仅校内网可达的系统（如一卡通、校园网认证）同样收录。',
   '站点运行稳定，无恶意弹窗、强制下载等行为。',
@@ -36,6 +42,7 @@ const MAILTO = `mailto:${MAIL}?subject=${encodeURIComponent('成医通反馈')}&
   totalLinks={totalLinks}
 >
   <main class="py-6">
+    <div class="doc-layout">
     <article class="doc-page">
       <header class="doc-hero">
         <h1>投稿与反馈</h1>
@@ -43,6 +50,13 @@ const MAILTO = `mailto:${MAIL}?subject=${encodeURIComponent('成医通反馈')}&
           若链接失效或已更换域名、某条不宜收录、想补充站点，都可以从本页提交。
         </p>
       </header>
+
+      <DocTocMobile
+        headings={CONTRIBUTE_TOC}
+        totalLinks={totalLinks}
+        categoryCount={categories.length}
+        lastUpdated={lastUpdated}
+      />
 
       <h2 id="criteria">收录条件</h2>
       <ol>
@@ -125,5 +139,12 @@ const MAILTO = `mailto:${MAIL}?subject=${encodeURIComponent('成医通反馈')}&
         </blockquote>
       </div>
     </article>
+    <DocAside
+      headings={CONTRIBUTE_TOC}
+      totalLinks={totalLinks}
+      categoryCount={categories.length}
+      lastUpdated={lastUpdated}
+    />
+    </div>
   </main>
 </SiteLayout>
