@@ -144,6 +144,14 @@ function openTileMenu(a: HTMLAnchorElement): void {
       const url = current?.item.url;
       closeTileMenu();
       if (!current) return;
+      if (btn.hasAttribute('data-menu-edit')) {
+        document.dispatchEvent(
+          new CustomEvent(QUICK_ADD_OPEN_EVENT, {
+            detail: { opener: current.a, edit: current.item },
+          }),
+        );
+        return;
+      }
       if (btn.hasAttribute('data-menu-pin')) togglePin(current.item);
       else if (btn.hasAttribute('data-menu-dismiss')) dismissTile(current.item);
       focusTile(url);
@@ -151,6 +159,7 @@ function openTileMenu(a: HTMLAnchorElement): void {
   }
   menuEl.innerHTML = `
     <button type="button" role="menuitem" data-menu-pin>${pinned ? '取消固定' : '固定'}</button>
+    ${pinned ? '<button type="button" role="menuitem" data-menu-edit>编辑</button>' : ''}
     <button type="button" role="menuitem" data-menu-dismiss>移除</button>`;
   menuEl.hidden = false;
   // 磁贴下方居中，越界翻转/夹边

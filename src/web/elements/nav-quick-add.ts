@@ -1,4 +1,4 @@
-/** <nav-quick-add>：添加快捷方式对话框；图标解析 上传 > 站内收录（同 host 复用） > unavatar 抓取 > 首字母兜底 */
+/** <nav-quick-add>：添加/编辑快捷方式对话框；图标解析 上传 > 沿用原图（编辑未换址）> 站内收录（同 host 复用） > favicon.im 抓取 > 首字母兜底 */
 import { iconEl } from '../shared/icons';
 import { announceOverlayOpen } from '../overlay';
 import { lockScroll, unlockScroll } from '../scroll-lock';
@@ -56,13 +56,14 @@ class NavQuickAdd extends HTMLElement {
   private dlg: HTMLDialogElement | null = null;
   private opener: HTMLElement | null = null;
   private uploadedIcon = '';
+  private editing: QuickSite | null = null;
   private previewTimer: ReturnType<typeof setTimeout> | null = null;
 
   connectedCallback(): void {
     this.innerHTML = `
       <dialog class="m-auto w-[min(90vw,24rem)] rounded-(--r-xl) border border-line bg-float p-5 text-ink shadow-(--shadow-menu) backdrop:bg-black/40">
         <div class="flex items-center justify-between gap-4">
-          <h3 class="text-base">添加快捷方式</h3>
+          <h3 data-role="heading" class="text-base">添加快捷方式</h3>
           <button type="button" data-role="close" class="shrink-0 text-muted transition-colors hover:text-ink" aria-label="关闭">
             ${iconEl('x', 'h-5 w-5')}
           </button>
@@ -88,7 +89,7 @@ class NavQuickAdd extends HTMLElement {
               ${iconEl('upload', 'h-4 w-4')}
               <span>上传图片</span>
             </button>
-            <button type="submit" class="btn-brand flex-1 rounded-(--r-lg) py-2 text-sm">添加</button>
+            <button type="submit" data-role="submit" class="btn-brand flex-1 rounded-(--r-lg) py-2 text-sm">添加</button>
           </div>
         </form>
       </dialog>`;
@@ -133,16 +134,24 @@ class NavQuickAdd extends HTMLElement {
   }
 
   private onOpenEvent = (e: Event): void => {
-    this.opener = (e as CustomEvent<{ opener?: HTMLElement }>).detail?.opener ?? null;
+    const d = (e as CustomEvent<{ opener?: HTMLElement; edit?: QuickSite }>).detail;
+    this.editing = d?.edit ?? null;
+    this.opener = d?.opener ?? null;
     this.open();
   };
 
   private open(): void {
     if (!this.dlg || this.dlg.open) return;
     this.uploadedIcon = '';
-    this.querySelector<HTMLInputElement>('[data-role="url"]')!.value = '';
-    this.querySelector<HTMLInputElement>('[data-role="title"]')!.value = '';
-    this.querySelector('[data-role="preview"]')!.innerHTML = '';
+    this.querySelector<HTMLInputElement>('[data-role="url"]')!.value = this.editing?.url ?? '';
+    this.querySelector<HTMLInputElement>('[data-role="title"]')!.value = this.editing?.title ?? '';
+    this.querySelector('[data-role="heading"]')!.textContent = this.editing
+      ? '编辑快捷方式'
+      : '添加快捷方式';
+    this.querySelector<HTMLButtonElement>('[data-role="submit"]')!.textContent = this.editing
+      ? '保存'
+      : '添加';
+    this.refreshPreview();
     this.hideErr();
     this.dlg.showModal();
     lockScroll();
@@ -173,16 +182,13 @@ class NavQuickAdd extends HTMLElement {
       : '';
   }
 
-  /** 站内收录匹配按去 www 的 host 相等；未命中走 unavatar 聚合抓取 */
+  /** 站内收录匹配按去 www 的 host 相等；未命中走 favicon.im 抓取 */
   private iconFor(rawUrl: string): string {
     if (this.uploadedIcon) return this.uploadedIcon;
-    let host = '';
-    try {
-      host = stripWww(new URL(rawUrl).hostname);
-    } catch {
-      return '';
-    }
-    if (!host) return '';
+    const url = normalizeUrl(rawUrl);
+    if (this.editing && url === this.editing.url) return this.editing.icon;
+    if (!url) return '';
+    const host = stripWww(new URL(url).hostname);
     const hit = this.readSiteIndex().find((r) => {
       try {
         return stripWww(new URL(r.url).hostname) === host;
@@ -190,7 +196,7 @@ class NavQuickAdd extends HTMLElement {
         return false;
       }
     });
-    return hit ? hit.icon : `https://unavatar.webp.se/google/${host}?w=96`;
+    return hit ? hit.icon : `https://a.favicon.im/${host}?throw-error-on-404=true`;
   }
 
   private readSiteIndex(): SiteRecord[] {
@@ -204,22 +210,39 @@ class NavQuickAdd extends HTMLElement {
 
   private onSubmit(e: Event): void {
     e.preventDefault();
+    const editing = this.editing;
     const raw = this.querySelector<HTMLInputElement>('[data-role="url"]')?.value.trim() ?? '';
     if (!raw) return this.showErr('请填写网址');
     const url = normalizeUrl(raw);
     if (!url) return this.showErr('网址格式不对，需要 http(s) 链接');
     const pins = loadPins();
-    if (pins.some((p) => p.url === url)) return this.showErr('该网址已在磁贴中');
-    if (pins.length >= MAX_PINS) return this.showErr(`最多固定 ${MAX_PINS} 个，先取消一个再试`);
+    const at = editing ? pins.findIndex((p) => p.url === editing.url) : -1;
+    if (editing && at < 0) return this.showErr('这张卡片已不在固定磁贴中');
+    if (url !== editing?.url && pins.some((p) => p.url === url)) return this.showErr('该网址已在磁贴中');
+    if (!editing && pins.length >= MAX_PINS) return this.showErr(`最多固定 ${MAX_PINS} 个，先取消一个再试`);
     const title =
       this.querySelector<HTMLInputElement>('[data-role="title"]')?.value.trim() ||
       stripWww(new URL(url).hostname);
     const item: QuickSite = { url, title, icon: this.iconFor(url) };
-    if (!savePins([item, ...pins])) return this.showErr('保存失败，浏览器存储空间不足');
-    // 固定即解除"已移除"（同 togglePin 口径），否则取消固定后磁贴彻底消失
+    if (editing) pins[at] = item;
+    else pins.unshift(item);
+    if (!savePins(pins)) return this.showErr('保存失败，浏览器存储空间不足');
     const hidden = loadHidden();
-    if (hidden.delete(url)) saveHidden(hidden);
+    let hiddenChanged = false;
+    if (editing && url !== editing.url && !hidden.has(editing.url)) {
+      hidden.add(editing.url);
+      hiddenChanged = true;
+    }
+    // 固定即解除"已移除"（同 togglePin 口径），否则取消固定后磁贴彻底消失
+    if (hidden.delete(url)) hiddenChanged = true;
+    if (hiddenChanged) saveHidden(hidden);
     document.dispatchEvent(new CustomEvent(QUICK_STORE_CHANGED_EVENT));
+    if (editing) {
+      const tile = document.querySelector<HTMLAnchorElement>(
+        `a.quick-tile[href="${CSS.escape(url)}"]`,
+      );
+      if (tile) this.opener = tile;
+    }
     this.dlg?.close();
   }
 
