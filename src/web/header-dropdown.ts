@@ -1,4 +1,4 @@
-/** TopBar 快捷下拉（[data-menu] 增强） */
+/** 顶栏快捷下拉，增强 [data-menu] */
 import { CloseGate } from './close-gate';
 import { announceOverlayOpen, onOverlayOpen } from './overlay';
 
@@ -73,7 +73,7 @@ roots.forEach((root) => {
 
 document.addEventListener('click', () => closeAll());
 
-// 各浮层按钮 stopPropagation 会挡掉上面的 click 兜底，让位须走广播
+// 浮层按钮各自 stopPropagation，挡掉了下面的 click 兜底，让位改走广播
 onOverlayOpen('dropdown', () => closeAll());
 
 document.addEventListener('keydown', (e) => {

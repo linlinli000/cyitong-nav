@@ -1,11 +1,13 @@
-/** 链接卡简介浮层：单例按视口空间自动上/下 + 三角指向卡片 */
+/** 链接卡简介浮层：单例，按视口空间决定上下，三角指向卡片 */
 import { CloseGate } from './close-gate';
 import { clamp, placeBelow } from './place';
 
 const TILE_SEL = 'a.link-tile[data-desc]';
+// 90ms 足以跨过卡片之间的间隙，指针掠过相邻卡时不闪
 const HIDE_DELAY_MS = 90;
 const GAP = 4;
 const PAD = 8;
+// 三角距浮层左右边缘的最小距离，避免贴角时被圆角切掉
 const ARROW_INSET = 10;
 
 let pop: HTMLDivElement | null = null;

@@ -1,4 +1,4 @@
-/** 首屏 hero：时钟+日期+按时段问候 */
+/** 首屏 hero：时钟、日期与按时段问候 */
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
 function greetingFor(h: number): string {
@@ -13,7 +13,7 @@ function pad(n: number): string {
   return String(n).padStart(2, '0');
 }
 
-/** 每秒对时，内容有变化才写 DOM */
+/** 每秒对时；内容没变就不写 DOM，避免无谓的样式重算 */
 function renderHeroClock(): void {
   const clock = document.getElementById('hero-clock');
   if (!clock) return;

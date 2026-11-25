@@ -138,7 +138,7 @@ interface Faq {
   note?: string;
 }
 
-// 链接写在句子中间，故按片段顺序渲染
+// 链接夹在句子中间，按片段顺序渲染
 const parts = (a: Faq['a']): FaqPart[] => (typeof a === 'string' ? [a] : (a ?? []));
 
 const FAQS: Faq[] = [

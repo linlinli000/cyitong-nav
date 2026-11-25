@@ -1,12 +1,13 @@
-/* 基础样式层：设计令牌 + 字体 + 元素基础 */
+/* 基础层：设计令牌、字体与元素基础 */
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* 站点字体：钉钉进步体（DingTalk JinBuTi），本地自托管，见 Layout.astro 的 preload */
+  /* 站点字体 DingTalk JinBuTi 自托管在这里，preload 写在 Layout.astro */
   --font-sans: "DingTalk JinBuTi", "PingFang SC", "Microsoft YaHei", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", "Consolas", "SFMono-Regular", "Liberation Mono", Menlo, monospace;
   --text-chip: 11px;
+  --text-micro: 10px;
   --text-note: 12px;
   --text-note--line-height: 18px;
   --text-dense: 14px;
@@ -21,6 +22,7 @@
   --color-card: #ffffff;
   --color-field: #ffffff;
   --color-ink: #484b4f;
+  --color-ink-strong: #1f2937;
   --color-muted: #93959a;
   --color-faint: #93959a;
   --color-line: rgba(116, 116, 116, 0.1);
@@ -41,25 +43,28 @@
   --color-brand-mark: rgba(30, 155, 255, 0.16);
   --color-brand-wash: rgba(30, 155, 255, 0.12);
   --color-on-solid: #ffffff;
-  /* hero 渐变上的文字：亮/暗模式都压白，与 on-solid 区分语义 */
+  /* hero 渐变上的文字，明暗两套都压白，语义与 on-solid 分开 */
   --color-on-hero: #ffffff;
   --color-divider: rgba(127, 127, 127, 0.15);
   --color-tooltip: #111111;
   --color-on-tooltip: #ffffff;
   --color-danger: #e33636;
 
-  /* 动效曲线：微交互 / 弹层抽屉 / 大位移 */
+  /* 动效曲线的三档用途：微交互、弹层抽屉、大位移 */
   --default-transition-timing-function: var(--ease-ui);
   --ease-ui: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-pop: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
-  /* 时长梯队：微交互 / 常规过渡 / 大位移，档位语义固定，不要互相抹平 */
   --dur-fast: 150ms;
   --dur-base: 200ms;
   --dur-slow: 300ms;
+  --dur-hover: 180ms;
+  --dur-card: 250ms;
+  --dur-drawer: 240ms;
+  --dur-morph: 320ms;
 }
 
-/* ── 布局 token（所有组件只引用这里的变量） ── */
+/* MARK: 布局 token */
 :root {
   --nav-h: 80px;
   --rail-w: 190px;
@@ -70,9 +75,10 @@
   --r-lg: 12px;
   --r-md: 8px;
   --r-sm: 6px;
+  --r-xs: 4px;
   --z-content: 1;
   --z-fab: 20;
-  /* 遮罩与页内浮面板同层：低于抽屉、高于内容，先后由 DOM 顺序决 */
+  /* 遮罩与页内浮面板同层：低于抽屉、高于内容，先后由 DOM 顺序决定 */
   --z-overlay: 30;
   --z-drawer: 40;
   --z-menu: 60;
@@ -85,6 +91,8 @@
   --glass-blur: saturate(2) blur(15px);
   --glass-shadow: 0 5px 15px -5px rgba(0, 0, 0, 0.1);
   --nav-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+  --shadow-pill: 0 5px 20px rgba(0, 0, 0, 0.04);
+  --scrim: rgb(0 0 0 / 0.4);
   --hero-grad: linear-gradient(90deg, #587c9f 0%, #7d7b7e 50%, #a27a5e 100%);
 
   --shadow-tile: inset 0 0 25px rgba(116, 116, 116, 0.1);
@@ -132,7 +140,7 @@ html {
   scroll-behavior: smooth;
 }
 
-/* 减少动态效果：JS 侧平滑滚动统一走 web/motion.ts */
+/* 减少动态效果时关掉过渡，JS 侧的平滑滚动统一走 web/motion.ts */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -169,7 +177,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* 全站细体：标题与强调一律 300，仅 <b>/<strong> 用 400 */
+/* 全站细体，标题与强调一律 300，只有 <b> 与 <strong> 用 400 */
 @layer base {
   h1,
   h2,
@@ -207,7 +215,7 @@ kbd {
   box-shadow: inset 0 -2px 0 color-mix(in oklch, var(--color-key-line), var(--color-ink) 12%);
 }
 
-/* 自定义元素宿主置块 */
+/* 自定义元素的宿主默认是行内，这里统一置块 */
 nav-search,
 nav-theme-toggle,
 nav-sidebar,

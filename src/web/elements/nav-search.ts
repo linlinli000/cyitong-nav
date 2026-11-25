@@ -1,4 +1,8 @@
-/** <nav-search>：站内/引擎搜索、引擎联想、历史、键盘导航 */
+/**
+ * <nav-search>：站内与引擎搜索
+ *
+ * 范围、引擎、类型三段选择，外加联想、历史与键盘导航
+ */
 import {
   ENGINES,
   SCOPE_TABS,
@@ -33,7 +37,7 @@ function loadScope(): SearchScope {
   return isSearchScope(s) ? s : 'search';
 }
 
-/** 命中词高亮：原文定位分段转义，避免在转义文本上误伤实体 */
+/** 命中词高亮：按原文定位再分段转义，不在转义后的文本上匹配，免得误伤实体名 */
 function markHit(text: string, tokens: string[]): string {
   if (!text) return '';
   if (tokens.length === 0) return escapeHtml(text);
@@ -105,13 +109,13 @@ class NavSearch extends HTMLElement {
   };
 
   private onDocClick = (e: MouseEvent): void => {
-    // 菜单选中重渲染后目标已摘出 DOM，contains 会误判，故按传播路径判断归属
+    // 选中项重渲染后已摘出 DOM，contains 会误判，改按传播路径判断归属
     if (e.composedPath().includes(this)) return;
     this.hideDropdown();
     this.closeCtxMenu();
   };
 
-  /** 顶栏历史回放站内条目（nav-search:replay-site）：切站内范围并回填 */
+  /** 顶栏历史回放站内条目：切到站内范围并回填 */
   private onReplaySite = (e: Event): void => {
     const q = (e as CustomEvent<string>).detail;
     if (typeof q !== 'string' || !q.trim()) return;
@@ -130,7 +134,7 @@ class NavSearch extends HTMLElement {
     this.history = readHistory(this.scope);
     this.cacheRefs();
     this.applyScopeState();
-    // ?q=（JSON-LD SearchAction）语义即站内搜索，先切范围再填
+    // ?q= 的语义即站内搜索（JSON-LD SearchAction），先切范围再填
     const urlQ = new URLSearchParams(location.search).get('q');
     if (urlQ) {
       this.switchScope('site');
@@ -138,7 +142,7 @@ class NavSearch extends HTMLElement {
       if (this.input) this.input.value = urlQ;
       this.updateDropdown();
     }
-    // 新标签页：仅桌面精确指针自动聚焦，触屏不抢焦点
+    // 桌面精确指针才自动聚焦，触屏不抢焦点
     if (window.matchMedia(`(min-width: ${BREAKPOINT_MD}px) and (pointer: fine)`).matches) {
       this.input?.focus({ preventScroll: true });
     }
@@ -183,14 +187,14 @@ class NavSearch extends HTMLElement {
   }
 
   private applyScopeState(): void {
-    // 类型下标与 UI 解耦：即使类型按钮不在 DOM，占位符/搜索 URL 也要用到
+    // 类型下标与 UI 解耦：类型按钮不在 DOM 时，占位符与搜索 URL 仍要用
     this.modeIdx = loadModeIdx(this.scope, this.engineIdx);
     this.syncCtxLabel();
     if (this.ctxMenu && !this.ctxMenu.hidden) this.renderCtxMenu();
     if (this.input) this.input.placeholder = this.currentPlaceholder();
   }
 
-  // ── 上下文芯片（范围+引擎+类型 统一选择器） ──
+  // MARK: - 上下文芯片
 
   private syncCtxLabel(): void {
     if (!this.ctxLabel) return;
@@ -198,7 +202,7 @@ class NavSearch extends HTMLElement {
       this.ctxLabel.innerHTML = `${iconEl('logo', 'h-3.5 w-3.5 shrink-0')}<span>站内</span>`;
       return;
     }
-    // 标签只显示引擎·类型（范围由菜单/占位符承担）；无类型显示引擎名
+    // 标签只显示引擎与类型，范围交给菜单和占位符；没有类型时显示引擎名
     const engine = ENGINES[this.scope][this.engineIdx];
     const mode = engine.modes?.[this.modeIdx];
     const text = mode?.label ?? engine.name;
@@ -248,7 +252,7 @@ class NavSearch extends HTMLElement {
     this.ctxMenu.innerHTML = scopeGroup + engineGroup + modeGroup;
   }
 
-  /** listbox 子级须为 option/group：分组标题对读屏隐藏 */
+  /** listbox 的子级只能是 option 或 group，分组标题对读屏隐藏 */
   private ctxGroup(label: string, items: string): string {
     return `<div class="ctx-cap" aria-hidden="true">${label}</div><div class="ctx-row" role="group" aria-label="${label}">${items}</div>`;
   }
@@ -276,7 +280,7 @@ class NavSearch extends HTMLElement {
     return mode ? `在 ${engine.name} 搜索${mode.label}…` : placeholderFor(this.scope, this.engineIdx);
   }
 
-  // ── 事件（委托到宿主元素） ──
+  // MARK: - 事件委托
 
   private onInput = (e: Event): void => {
     if (e.target !== this.input) return;
@@ -287,7 +291,7 @@ class NavSearch extends HTMLElement {
 
   private onFocusIn = (e: FocusEvent): void => {
     if (e.target !== this.input) return;
-    // 输入框接管时收起 ctx 菜单，两面板不并存
+    // 输入框接管时收起 ctx 菜单，两个面板不并存
     this.closeCtxMenu();
     if (this.query) this.updateDropdown();
     else this.showHistory();
@@ -310,7 +314,7 @@ class NavSearch extends HTMLElement {
       }
       return;
     }
-    // 引擎项只在当前 scope 菜单里渲染，无需再校验
+    // 引擎项只在当前 scope 的菜单里渲染，无需再校验
     const pickEngine = t.closest<HTMLButtonElement>('[data-pick-engine]');
     if (pickEngine) {
       this.setEngine(Number(pickEngine.dataset.pickEngine));
@@ -358,14 +362,14 @@ class NavSearch extends HTMLElement {
   private onKeydown = (e: KeyboardEvent): void => {
     if (e.isComposing) return;
     const t = e.target as HTMLElement;
-    // Esc 对芯片/菜单也生效；方向键与 Enter 仅在输入框内
+    // Esc 对芯片与菜单同样生效；方向键与 Enter 只在输入框内
     const onCtx = t.closest('[data-role="ctx-btn"], [data-role="ctx-menu"]') != null;
     if (t !== this.input && !onCtx) return;
     switch (e.key) {
       case 'Escape':
         if (this.ctxMenu && !this.ctxMenu.hidden) {
           this.closeCtxMenu();
-          // 菜单已消费 Esc，阻断传播避免文档级监听连带反应
+          // 菜单已消费 Esc，阻断传播，免得文档级监听连带反应
           e.stopPropagation();
         } else if (t === this.input) {
           this.query = '';
@@ -392,7 +396,7 @@ class NavSearch extends HTMLElement {
     }
   };
 
-  // ── 状态切换（只改标记，不重建面板 DOM） ──
+  // MARK: - 状态切换
 
   private switchScope(scope: SearchScope): void {
     if (scope === this.scope) return;
@@ -422,7 +426,7 @@ class NavSearch extends HTMLElement {
     this.applyScopeState();
   }
 
-  // ── 下拉面板 ──
+  // MARK: - 下拉面板
 
   private updateDropdown(): void {
     if (!this.dropdown) return;
@@ -440,12 +444,12 @@ class NavSearch extends HTMLElement {
     }
   }
 
-  // ── 引擎联想 ──
+  // MARK: - 引擎联想
 
   private scheduleSuggest(): void {
     clearTimeout(this.sugTimer);
     const q = this.query.trim();
-    // 跨查询不展示陈旧联想，防 Enter 搜旧词
+    // 换了词就清空旧联想，免得 Enter 搜到上一个词
     if (q !== this.sugQuery) this.sugs = [];
     this.renderSuggest();
     if (!q || q === this.sugQuery) return;
@@ -461,7 +465,7 @@ class NavSearch extends HTMLElement {
     const script = document.createElement('script');
     const cleanup = (): void => {
       script.remove();
-      // 留空函数：百度响应无 typeof 守卫，delete 后迟到调用会抛 ReferenceError
+      // 留空函数：百度响应没有 typeof 守卫，delete 后迟到的回调会抛 ReferenceError
       globalWin[cbName] = () => {};
     };
     const done = (words: string[]): void => {
@@ -471,7 +475,7 @@ class NavSearch extends HTMLElement {
       if (words.length > 0) this.sugQuery = q;
       if (q === this.query.trim()) this.renderSuggest();
     };
-    // 超时兜底：回落保底行
+    // 4s 兜底：脚本迟迟不回调时回落成保底行
     setTimeout(() => {
       if (script.isConnected) {
         cleanup();
@@ -524,7 +528,7 @@ class NavSearch extends HTMLElement {
     this.showDropdown();
   }
 
-  /** 底部键盘提示；kbd 键帽样式在 base.css */
+  /** 底部键盘提示，键帽样式在 base.css */
   private footerHtml(enterLabel: string): string {
     return `
       <div class="sticky bottom-0 z-(--z-content) hidden items-center gap-4 border-t border-line/60 bg-float px-3 py-1.5 text-note text-muted md:flex">
@@ -631,12 +635,12 @@ class NavSearch extends HTMLElement {
     this.panel = 'results';
     this.input?.setAttribute('aria-expanded', 'false');
     this.input?.removeAttribute('aria-activedescendant');
-    // 作废在途联想，防迟到响应顶回面板
+    // 作废在途联想，防迟到响应把面板顶回来
     clearTimeout(this.sugTimer);
     this.sugGen++;
   }
 
-  // ── 键盘导航与搜索动作 ──
+  // MARK: - 键盘导航与搜索
 
   private moveCursor(dir: number): void {
     const n = this.rowEls.length;
@@ -648,7 +652,7 @@ class NavSearch extends HTMLElement {
 
   private doSearch(): void {
     if (this.panel === 'history') {
-      // 须先于空查询守卫：历史面板下输入框为空
+      // 必须在空查询守卫之前：历史面板下输入框是空的
       const picked = this.rowEls[this.cursor]?.getAttribute('data-history') ?? this.history[0];
       if (picked) {
         this.applyHistory(picked);
@@ -686,7 +690,7 @@ class NavSearch extends HTMLElement {
     if (!open.defaultPrevented) window.open(r.url, '_blank', 'noopener');
   }
 
-  /** 站内只回填待选；其余范围回填后直接搜索 */
+  /** 站内只回填待选，其余范围回填后直接搜索 */
   private applyHistory(q: string): void {
     this.query = q;
     if (this.input) this.input.value = q;
@@ -695,7 +699,7 @@ class NavSearch extends HTMLElement {
       this.updateDropdown();
       return;
     }
-    // 先离位 panel，防 doSearch 重入历史分支
+    // 先把 panel 挪出 history，防止 doSearch 重入历史分支
     this.panel = 'results';
     this.doSearch();
   }

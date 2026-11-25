@@ -1,17 +1,14 @@
-/* 组件样式层：卡片、顶栏、搜索、磁贴、弹窗、抽屉的结构、默认视觉与交互 */
+/* 组件层：卡片、顶栏、搜索、磁贴、弹窗、抽屉的结构、默认视觉与交互 */
 
-/* 侧边栏折叠面板过渡 */
+/* 侧栏折叠面板的过渡 */
 .sidebar-sub {
   max-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: max-height 0.25s var(--ease-pop), opacity var(--dur-base) var(--ease-pop);
-}
-.sidebar-chevron {
-  transition: transform var(--dur-base) var(--ease-ui);
+  transition: max-height var(--dur-card) var(--ease-pop), opacity var(--dur-base) var(--ease-pop);
 }
 
-/* 侧边栏滚动区域隐藏滚动条 */
+/* 侧栏滚动区不显示滚动条 */
 .scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -20,7 +17,7 @@
   display: none;
 }
 
-/* 横向滚动容器端缘渐隐 */
+/* 横向滚动容器的端缘渐隐，状态由 scroll-fade.ts 写入 data-fade-x */
 [data-fade-x='end'] {
   mask-image: linear-gradient(to right, black calc(100% - 1.5rem), transparent);
 }
@@ -37,17 +34,17 @@
   );
 }
 
-/* 搜索下拉结果滚动 */
+/* 搜索下拉里结果列表的滚动区 */
 .search-dropdown {
   scrollbar-width: thin;
 }
-/* 搜索命中词高亮 */
+/* 命中词高亮，mark 元素由 nav-search 生成 */
 .search-hit {
   background: var(--color-brand-mark);
   color: var(--color-brand-dark);
   border-radius: 2px;
 }
-/* 搜索结果键盘光标行 */
+/* 键盘光标所在的结果行 */
 .search-row-active {
   background: color-mix(in srgb, var(--color-surface) 80%, transparent);
 }
@@ -55,7 +52,7 @@
   color: var(--color-brand);
 }
 
-/* ── 右下悬浮球（回到顶部/明暗切换共用，滚动隐现见 theme.css） ── */
+/* MARK: 右下悬浮球（回顶与明暗切换共用，滚动隐现在 theme.css） */
 .nav-fab {
   position: fixed;
   right: 1.5rem;
@@ -75,7 +72,7 @@
   color: var(--color-brand);
 }
 
-/* 明暗切换图标随主题互换 */
+/* 明暗两个图标随主题互换 */
 nav-theme-toggle [data-icon='sun'] {
   display: none;
 }
@@ -87,7 +84,10 @@ nav-theme-toggle [data-icon='sun'] {
 }
 
 .link-tile {
-  transition: transform 0.18s var(--ease-ui), box-shadow 0.18s var(--ease-ui), background 0.18s var(--ease-ui);
+  transition:
+    transform var(--dur-hover) var(--ease-ui),
+    box-shadow var(--dur-hover) var(--ease-ui),
+    background var(--dur-hover) var(--ease-ui);
   box-shadow: var(--shadow-tile);
 }
 .link-tile:hover {
@@ -105,13 +105,13 @@ header [data-ghost]:hover {
 
 .link-tile-icon {
   background: var(--color-fill);
-  transition: transform 0.18s var(--ease-ui);
+  transition: transform var(--dur-hover) var(--ease-ui);
 }
 .link-tile:hover .link-tile-icon {
   transform: scale(1.06);
 }
 
-/* 图标 hover 光晕 */
+/* 卡片图标 hover 时的光晕 */
 .icon-glow {
   position: absolute;
   inset: -10%;
@@ -119,14 +119,17 @@ header [data-ghost]:hover {
   background-size: cover;
   background-position: center;
   filter: blur(10px) opacity(70%);
-  opacity: 0.6;
+  opacity: 0;
   transform: scale(0);
-  transition: transform var(--dur-slow) var(--ease-glide);
+  transition:
+    transform var(--dur-slow) var(--ease-glide),
+    opacity var(--dur-slow) var(--ease-ui);
   pointer-events: none;
 }
 .link-tile:hover .icon-glow {
-  /* 背景图挂在这里，hover 到谁才取谁的图；未命中规则时 --glow 不参与解析，不发请求 */
+  /* 背景图只写在 hover 规则里，指针停到哪张卡才取哪张图；没命中规则时 --glow 不参与解析，也不发请求 */
   background-image: var(--glow);
+  opacity: 0.6;
   transform: scale(1);
 }
 
@@ -142,7 +145,7 @@ header [data-ghost]:hover {
   user-select: none;
 }
 
-/* 卡片悬浮简介浮层 tip */
+/* 卡片简介浮层 */
 .link-tip-pop {
   position: fixed;
   z-index: var(--z-tooltip);
@@ -176,8 +179,7 @@ header [data-ghost]:hover {
   bottom: -4px;
 }
 
-/* 侧栏几何与配色统一由 theme.css 维护，避免两套数值打架 */
-/* 桌面栅格让位由 theme.css 的 .page-shell 唯一维护（折叠时切 --rail-w） */
+/* 侧栏几何、配色与桌面栅格让位都由 theme.css 维护，这里不留数值，免得两套打架 */
 @media (min-width: 1024px) {
   #sidebar {
     transition: width var(--dur-base) var(--ease-pop);
@@ -189,19 +191,32 @@ header [data-ghost]:hover {
   visibility: hidden;
   opacity: 0;
   transform: translateY(4px);
+  border-radius: var(--r-lg);
+  border: 0;
+  padding: 8px;
+  background: var(--color-float);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-menu);
   transition:
     opacity var(--dur-fast) var(--ease-pop),
     transform var(--dur-fast) var(--ease-pop),
     visibility 0s linear var(--dur-fast);
 }
 
-/* 收起态浮出的子分类面板 */
+/* 侧栏收起态的子分类浮出面板 */
 .sidebar-flyout {
   display: none;
   position: fixed;
+  z-index: var(--z-flyout);
   min-width: 12rem;
   max-width: 14rem;
   padding: 0.4rem;
+  border-radius: var(--r-lg);
+  background: var(--color-float);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-menu);
 }
 .sidebar-flyout-title {
   padding: 0.15rem 0.6rem 0.4rem;
@@ -214,11 +229,12 @@ header [data-ghost]:hover {
   opacity: 1;
   overflow: visible;
 }
-/* 收起态底部链接的迷你弹层 */
+/* 侧栏收起态下底部链接的迷你提示 */
 .sidebar-flyout.sidebar-tip {
   min-width: 0;
   max-width: none;
   padding: 0.5rem 0.8rem;
+  border-radius: var(--r-md);
 }
 .sidebar-tip-text {
   font-size: var(--text-dense);
@@ -227,57 +243,63 @@ header [data-ghost]:hover {
   color: var(--color-subtle);
 }
 
-/* 分类子分类 tab（分段控件） */
+/* 子分类 tab，做成分段控件 */
 .cat-tab {
   border: none;
   background: transparent;
   color: var(--color-muted);
-  border-radius: var(--r-md);
-  padding: 0.3rem 0.8rem;
+  border-radius: var(--r-sm);
+  padding: 0 12px;
   font-size: var(--text-dense);
-  line-height: 1.5;
-  font-weight: 500;
+  line-height: 28px;
+  font-weight: 300;
   white-space: nowrap;
   cursor: pointer;
+  box-shadow: none;
   transition:
     color var(--dur-fast) var(--ease-ui),
-    background var(--dur-fast) var(--ease-ui),
-    box-shadow var(--dur-fast) var(--ease-ui);
+    background var(--dur-fast) var(--ease-ui);
 }
 .cat-tab:hover {
   color: var(--color-ink);
-  background: var(--color-tint);
+  background: var(--color-hover);
 }
-/* 卡片折叠「查看更多」按钮 */
+.dark .cat-tab:hover {
+  color: var(--color-ink);
+  background: var(--color-card);
+}
+/* 卡片折叠用的「更多」按钮 */
 .cat-more {
   display: flex;
   align-items: center;
+  flex: 0 0 auto;
   gap: 0.25rem;
-  padding: 0.3rem 0.8rem;
-  border-radius: var(--r-md);
-  background: var(--color-track);
-  color: var(--color-muted);
-  font-size: var(--text-dense);
-  line-height: 1.5;
+  padding: 0 4px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-ink);
+  /* 字面偏小，12px 挨着 15px 标题读不出，抬到 13px */
+  font-size: var(--text-caption);
+  line-height: 28px;
   cursor: pointer;
   white-space: nowrap;
-  flex-shrink: 0;
   transition:
     color var(--dur-fast) var(--ease-ui),
     background var(--dur-fast) var(--ease-ui);
 }
 .cat-more:hover {
-  color: var(--color-ink);
-  background: var(--color-tint);
+  color: var(--color-brand);
+  background: transparent;
+}
+.cat-more[hidden] {
+  display: none !important;
 }
 @media (max-width: 1023.98px) {
-  .cat-more {
-    padding: 0.2rem 0.6rem;
-  }
   .cat-more:active {
     background: var(--color-tint);
   }
 }
+/* 展开时箭头转 180° */
 .cat-more-chevron {
   transition: transform var(--dur-base) var(--ease-ui);
 }
@@ -364,7 +386,8 @@ header [data-ghost]:hover {
 }
 
 @layer components {
-  /* 内容页长文排版 */
+  /* 在层内，让 utility 压过正文的默认排版 */
+  /* 内容页的长文排版 */
   .doc-page {
     max-width: 56rem;
     margin-inline: auto;
@@ -483,7 +506,7 @@ header [data-ghost]:hover {
     margin-bottom: 0.25rem;
   }
 
-  /* 内容页头部：全页唯一的结构性横线 */
+  /* 内容页头部，全页唯一一条结构性横线 */
   .doc-hero {
     margin-bottom: 2rem;
     padding-bottom: 1.5rem;
@@ -552,7 +575,7 @@ header [data-ghost]:hover {
     font-size: var(--text-body);
     line-height: 1.8;
   }
-  /* 桌面宽裕内边距 */
+  /* 桌面端的宽裕内边距 */
   @media (min-width: 640px) {
     .doc-page blockquote {
       padding: 0.9375rem 1.25rem 0.9375rem 1.75rem;
@@ -790,7 +813,7 @@ header [data-ghost]:hover {
   }
 }
 
-/* ── 搜索上下文芯片（范围+引擎+类型 合一） ── */
+/* MARK: 搜索上下文芯片（范围、引擎、类型合一） */
 .ctx-btn {
   display: inline-flex;
   align-items: center;
@@ -798,7 +821,7 @@ header [data-ghost]:hover {
   max-width: 12.5rem;
   border: none;
   border-radius: var(--r-md);
-  padding: 0.3rem 0.5rem;
+  padding: 0.3rem 0.4rem;
   background: transparent;
   font-size: var(--text-dense);
   color: var(--color-muted);
@@ -866,19 +889,12 @@ header [data-ghost]:hover {
   color: var(--color-ink);
   background: var(--color-tint);
 }
-/* 移动端芯片触控高度（≥44px 级） */
-@media (max-width: 639.98px) {
-  .ctx-btn {
-    padding-top: 0.6rem;
-    padding-bottom: 0.6rem;
-  }
-}
-/* ── 常用磁贴行（结构源 web/quick-bar/quick-tile.ts，管理走右键/长按菜单） ── */
+/* MARK: 常用磁贴行（结构源在 web/quick-bar/quick-tile.ts，管理走右键与长按菜单） */
 .quick-tile-wrap {
   position: relative;
   min-width: 0;
 }
-/* 固定指示图钉：纯显示（pointer-events:none，操作在菜单），仅 hover 浮现；纯蓝色钉子，不做白底胶囊 */
+/* 固定图钉只做显示，操作在菜单里；只在 hover 浮现，不做白底胶囊 */
 .quick-pin-flag {
   position: absolute;
   top: 0.25rem;
@@ -900,38 +916,52 @@ header [data-ghost]:hover {
 }
 .quick-tile {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 0.375rem;
-  padding: 0.375rem 0.5rem;
-  border-radius: var(--r-lg);
+  justify-content: flex-start;
+  gap: 4px;
+  height: 100%;
+  padding: 0 6px;
+  border-radius: 0;
+  background: transparent;
   min-width: 0;
   transition: background var(--dur-fast) var(--ease-ui);
-  /* 触屏长按弹自定义菜单：抑制系统链接预览与文本选择 */
+  /* 触屏长按弹自定义菜单，抑制系统的链接预览与文本选择 */
   -webkit-touch-callout: none;
 }
-/* 磁贴 hover 比通用 tint 更淡（6%）：磁贴已有彩色描边，底色再重会抢 */
+/* 磁贴的 hover 底比通用 tint 更淡，只有 6%：磁贴已有彩色描边，底色再重就会抢 */
 .quick-tile:hover {
   background: rgba(116, 116, 116, 0.06);
 }
 .dark .quick-tile:hover {
   background: rgba(255, 255, 255, 0.06);
 }
+.quick-tile img,
+.quick-tile .icon-fallback {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: var(--r-xs);
+  object-fit: contain;
+}
 .quick-tile > span {
+  min-width: 0;
+  max-width: none;
+  flex: 1 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   font-size: var(--text-note);
-  color: var(--color-ink);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--color-ink-strong);
+  text-align: left;
   transition: color var(--dur-fast) var(--ease-ui);
 }
 .quick-tile:hover > span {
   color: var(--color-brand);
 }
-.quick-tile img {
-  transition: transform 0.18s var(--ease-ui);
-}
-.quick-tile:hover img {
-  transform: translateY(-1px) scale(1.05);
-}
-/* 行尾常驻"添加"格：虚线框，与磁贴同 hover 语言；随行横滚（不加 sticky：溢出时 sticky 会在静止态把添加格拉左压上邻格） */
+/* 行尾常驻「添加」格，虚线框，hover 语言与磁贴一致。随行横滚不加 sticky，否则溢出时会把它拉左压上邻格 */
 .add-tile {
   border: 1px dashed var(--color-line);
   color: var(--color-muted);
@@ -944,7 +974,7 @@ header [data-ghost]:hover {
   background: var(--color-track);
 }
 
-/* 长按/右键操作菜单（fixed 定位由 quick-bar.ts 计算） */
+/* 长按与右键的操作菜单，fixed 定位由 quick-bar.ts 算 */
 .quick-menu {
   position: fixed;
   z-index: var(--z-menu);
@@ -975,7 +1005,7 @@ header [data-ghost]:hover {
   color: var(--color-danger);
 }
 
-/* 操作轻提示（pin 满/存储失败） */
+/* 操作轻提示，固定满了或存储失败时出现 */
 .quick-toast {
   position: fixed;
   left: 50%;
@@ -994,7 +1024,7 @@ header [data-ghost]:hover {
   transition: opacity var(--dur-base) var(--ease-ui);
 }
 
-/* 移动端 2 行×5 列（9 格，上限同 quick-bar.ts MAX_SHOW）；flex-shrink 须放开，否则窄屏溢出 */
+/* 移动端 2 行 5 列共 9 格，上限同 quick-bar.ts 的 MAX_SHOW；flex-shrink 要放开，否则窄屏溢出 */
 @media (max-width: 767.98px) {
   #quick-tiles {
     display: grid;
@@ -1008,10 +1038,10 @@ header [data-ghost]:hover {
   }
 }
 
-/* ── 移动端工具箱抽屉动画（class 驱动，非 dialog） ── */
+/* MARK: 移动端工具箱抽屉动画（class 驱动，不是 dialog） */
 @keyframes drawer-slide-in {
   from {
-    transform: translateX(100%);
+    transform: translateX(calc(100% + var(--gutter) * 2));
   }
   to {
     transform: translateX(0);
@@ -1026,21 +1056,21 @@ header [data-ghost]:hover {
   }
 }
 [data-role='tools-panel']:not([hidden]) {
-  animation: drawer-slide-in var(--dur-base) var(--ease-pop);
+  animation: drawer-slide-in var(--dur-drawer) var(--ease-pop);
 }
 [data-role='tools-panel'].closing {
-  animation: drawer-slide-out var(--dur-base) var(--ease-pop) forwards;
+  animation: drawer-slide-out var(--dur-drawer) var(--ease-pop) forwards;
 }
 @keyframes drawer-slide-out {
   from {
     transform: translateX(0);
   }
   to {
-    transform: translateX(100%);
+    transform: translateX(calc(100% + var(--gutter) * 2));
   }
 }
-/* ── 弹窗（nav-dialog / nav-quick-add） ── */
-/* 选项：白卡描边（bg-card 与全站卡片同语言）；hover 中性灰不变蓝，蓝只做激活态 */
+/* MARK: 弹窗（nav-dialog 与 nav-quick-add） */
+/* 选项用白卡描边，与全站卡片同一套语言；hover 走中性灰，蓝只留给激活态 */
 @layer components {
   .dlg-list {
     display: grid;
@@ -1072,7 +1102,7 @@ header [data-ghost]:hover {
   }
 }
 
-/* showModal 无过渡，keyframes 补缩放淡入；遮罩淡入与抽屉共用 */
+/* showModal 没有过渡，用 keyframes 补缩放淡入；遮罩的淡入与抽屉共用 */
 @keyframes dlg-pop-in {
   from {
     opacity: 0;
@@ -1091,20 +1121,20 @@ nav-dialog dialog[open]::backdrop,
 nav-quick-add dialog[open]::backdrop {
   animation: drawer-fade-in var(--dur-base) var(--ease-pop);
 }
-/* 弹窗磨砂与其余浮层同一配方（--glass-blur），不再用 backdrop-blur utility 第二套 */
+/* 弹窗磨砂与其余浮层同一配方，走 --glass-blur，不再另起一套 backdrop-blur */
 nav-dialog dialog,
 nav-quick-add dialog {
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
 }
 
-/* ── 共享原语：计数徽章与底部入口行（历史 tab / 工具箱 / 侧栏脚共用） ── */
-/* 用 currentColor 做底：默认灰、hover 深、active 蓝，三态自动跟文字色一致 */
+/* MARK: 共享原语（计数徽章与底部入口行，历史 tab、工具箱、侧栏脚共用） */
+/* 底色取 currentColor：默认灰、hover 深、active 蓝，三态自动跟文字色一致 */
 .count-badge {
   padding: 0 5px;
   border-radius: 999px;
   background: color-mix(in srgb, currentColor 14%, transparent);
-  font-size: 10px;
+  font-size: var(--text-micro);
   line-height: 16px;
   height: 16px;
   font-weight: 400;
@@ -1150,7 +1180,7 @@ nav-quick-add dialog {
   height: 18px;
   grid-area: 1 / 1;
 }
-/* 点击按压反馈：图标缩一下，抽屉/图标条同时动 */
+/* 点击按压反馈：图标缩一下，抽屉与图标条同时动 */
 .footer-link:active .footer-link-icon {
   transform: scale(0.82);
 }
@@ -1161,8 +1191,7 @@ nav-quick-add dialog {
 }
 
 
-/* ── 自 theme.css 归位的组件视觉（顶栏 / 历史面板 / 侧栏行，几何仍留 theme） ── */
-/* ── 顶栏 ── */
+/* MARK: 顶栏 */
 .topbar {
   position: fixed;
   inset: 0 0 auto 0;
@@ -1181,7 +1210,7 @@ nav-quick-add dialog {
   background: var(--glass-bg);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
-  box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+  box-shadow: var(--shadow-pill);
   transition:
     background var(--dur-slow) var(--ease-ui),
     -webkit-backdrop-filter var(--dur-slow) var(--ease-ui),
@@ -1190,7 +1219,7 @@ nav-quick-add dialog {
 }
 
 
-/* 内容页未滚动时顶栏融进底色，滚动后恢复药丸（切换见 states.css 的 body.scrolled / page-inner） */
+/* 内容页未滚动时顶栏融进底色，滚动后恢复药丸，切换条件在 states.css 的 body.scrolled 与 page-inner */
 
 .topbar-inner {
   height: 100%;
@@ -1230,7 +1259,7 @@ nav-quick-add dialog {
 }
 
 .topbar-brand-text small {
-  font-size: 10px;
+  font-size: var(--text-micro);
   color: var(--color-muted);
   letter-spacing: 0.04em;
 }
@@ -1277,7 +1306,7 @@ nav-quick-add dialog {
   bottom: 4px;
   width: 20px;
   height: 4px;
-  border-radius: 4px;
+  border-radius: var(--r-xs);
   background: var(--color-brand);
   transform: translateX(-50%);
 }
@@ -1287,7 +1316,7 @@ nav-quick-add dialog {
   min-width: 0;
 }
 
-/* 右侧快捷链与左侧菜单同规格：15px / padding 15px 10px / 行高 22.5px，hover 同为品牌色 */
+/* 右侧快捷链与左侧菜单同规格：15px 字号、15px 10px 内边距、22.5px 行高，hover 同为品牌色 */
 .topbar-quick {
   margin-right: 16px;
   font-size: var(--text-body);
@@ -1316,7 +1345,7 @@ nav-quick-add dialog {
   color: var(--color-brand);
 }
 
-/* 顶栏下拉箭头：展开时 180° 翻转（最后一个 svg 即箭头） */
+/* 顶栏下拉箭头展开时翻 180°，它总是最后一个 svg */
 .topbar-quick [data-menu-btn] svg:last-child {
   transition: transform var(--dur-base) var(--ease-ui);
 }
@@ -1351,7 +1380,7 @@ nav-quick-add dialog {
     transform 0.16s var(--ease-pop);
 }
 
-/* hover 反馈只在支持悬停的设备上生效，避免触屏点完保持高亮（不位移，只换底色与字色） */
+/* hover 反馈只在支持悬停的设备上生效，免得触屏点完一直亮着；只换底色与字色，不位移 */
 @media (hover: hover) {
   .topbar-icon:hover {
     background: var(--color-tint);
@@ -1368,11 +1397,11 @@ nav-quick-add dialog {
 .topbar-icon svg {
   width: 19px;
   height: 19px;
-  transition: transform 0.25s var(--ease-pop);
+  transition: transform var(--dur-card) var(--ease-pop);
 }
 
-/* ── 图标动效 ── */
-/* 汉堡：三条线，展开时上 / 下两条对折成 ×，中间一条缩没 */
+/* MARK: 图标动效 */
+/* 汉堡三条线，展开时上下两条对折成 ×，中间一条缩没 */
 .menu-btn {
   position: relative;
 }
@@ -1387,9 +1416,9 @@ nav-quick-add dialog {
   border-radius: 2px;
   background: currentColor;
   transition:
-    transform 0.32s var(--ease-pop),
-    width 0.32s var(--ease-pop),
-    opacity 0.18s var(--ease-ui);
+    transform var(--dur-morph) var(--ease-pop),
+    width var(--dur-morph) var(--ease-pop),
+    opacity var(--dur-hover) var(--ease-ui);
 }
 
 .menu-btn .menu-bar:nth-child(1) {
@@ -1415,7 +1444,7 @@ nav-quick-add dialog {
   transform: translateY(0) rotate(-45deg);
 }
 
-/* 工具箱按钮：四宫格 ⇄ ×，打开时一个转出去、一个转进来 */
+/* 工具箱按钮在四宫格与 × 之间切换，一个转出去、一个转进来 */
 .tools-btn {
   position: relative;
 }
@@ -1427,7 +1456,7 @@ nav-quick-add dialog {
   place-items: center;
   transition:
     opacity var(--dur-base) var(--ease-ui),
-    transform 0.32s var(--ease-pop);
+    transform var(--dur-morph) var(--ease-pop);
 }
 
 .tools-btn .tools-icon--close {
@@ -1445,7 +1474,7 @@ nav-quick-add dialog {
   transform: none;
 }
 
-/* 顶栏图标的显示断点：用语义类接管，避免 Tailwind 的 hidden/lg:* 与主题层互相覆盖 */
+/* 顶栏图标的显示断点由语义类接管，避开 Tailwind 的 hidden 与 lg:* 跟主题层互相覆盖 */
 .topbar-icon--desktop,
 .topbar-icon--sm,
 .topbar-icon--md {
@@ -1478,17 +1507,6 @@ nav-quick-add dialog {
   }
 }
 
-/* 顶栏下拉面板 */
-[data-menu-panel] {
-  border-radius: var(--r-lg);
-  border: 0;
-  padding: 8px;
-  background: var(--color-float);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--shadow-menu);
-}
-
 .search-dropdown,
 [data-role="ctx-menu"] {
   -webkit-backdrop-filter: var(--glass-blur);
@@ -1507,7 +1525,7 @@ nav-quick-add dialog {
   color: var(--color-ink);
 }
 
-/* ── 顶栏搜索历史面板（按 scope 分组） ── */
+/* MARK: 顶栏搜索历史面板（按 scope 分组） */
 .topbar-history {
   position: fixed;
   top: calc(var(--nav-h) - 2px);
@@ -1529,7 +1547,7 @@ nav-quick-add dialog {
   display: none;
 }
 
-/* 退出与入场对称：Esc / 开关按钮关闭时播完再隐藏（外部点击 / 回放立即让位） */
+/* 退出与入场对称：Esc 与开关按钮关闭时播完再隐藏，外部点击与回放则立即让位 */
 .topbar-history.closing {
   animation: topbar-pop-out var(--dur-fast) var(--ease-pop) forwards;
 }
@@ -1574,7 +1592,7 @@ nav-quick-add dialog {
 .history-clear-all {
   padding: 2px 6px;
   border: 0;
-  border-radius: 4px;
+  border-radius: var(--r-xs);
   background: transparent;
   font-size: var(--text-note);
   color: var(--color-muted);
@@ -1659,10 +1677,9 @@ nav-quick-add dialog {
   color: var(--color-muted);
 }
 
-/* 深色模式：胶囊条、图标底色、卡片内阴影同步换深 */
-/* 搜索框显式加深（不依赖变量链路，避免缓存/变量覆盖导致夜间仍发白） */
+/* 深色模式同步换深胶囊条、图标底色与卡片内阴影 */
 .dark .search-field {
-  background: #24262a;
+  background: var(--color-track-deep);
   border: 1px solid var(--color-tint);
 }
 
@@ -1692,7 +1709,7 @@ nav-quick-add dialog {
   padding: 2px 8px 10px;
 }
 
-/* 抽屉顶部的章节标题：左侧「分类」与右侧「工具箱」共用同一规格 */
+/* 抽屉顶部的章节标题，左侧「分类」与右侧「工具箱」共用同一规格 */
 .drawer-title {
   font-size: var(--text-caption);
   font-weight: 400;
@@ -1705,7 +1722,7 @@ nav-quick-add dialog {
   padding: 2px 8px 10px;
 }
 
-/* 工具箱分组图标统一走品牌色 */
+/* 工具箱的分组图标统一走品牌色 */
 .tools-group-icon {
   width: 20px;
   height: 20px;
@@ -1737,7 +1754,7 @@ nav-quick-add dialog {
   color: var(--color-ink);
 }
 
-/* hover 时分类名转主题蓝（图标本来就蓝，保持一致） */
+/* hover 时分类名转主题蓝，与本来就是蓝的图标保持一致 */
 .sidebar-cat-toggle:hover .sidebar-cat-name {
   color: var(--color-brand);
 }
@@ -1762,7 +1779,7 @@ nav-quick-add dialog {
   grid-area: 1 / 1;
 }
 
-/* 收起 / 展开两个图标叠在同一格，按折叠态切换（桌面折叠后变「向右展开」） */
+/* 收起与展开两个图标叠在同一格，按折叠态切换；桌面折叠后变成「向右展开」 */
 .footer-icon--open {
   display: none;
 }
@@ -1786,7 +1803,7 @@ nav-quick-add dialog {
   display: none;
 }
 
-/* 展开指示箭头：桌面 / 移动端都显示，展开时顺时针转 90° */
+/* 展开指示箭头在桌面与移动端都显示，展开时顺时针转 90° */
 .sidebar-chevron {
   display: block;
   flex: 0 0 14px;
@@ -1814,7 +1831,7 @@ nav-quick-add dialog {
   color: var(--color-brand);
 }
 
-/* 底部「收起」栏：跟在分类列表后面，透明；上方一条居中淡分隔线隔开列表与按钮 */
+/* 底部「收起」栏跟在分类列表后面，透明，上方一条居中淡分隔线把它与列表隔开 */
 .sidebar-footer {
   flex: 0 0 auto;
   position: relative;
@@ -1854,15 +1871,12 @@ nav-quick-add dialog {
   }
 }
 
-/* 展开指示箭头 hover 提亮（展开态的旋转/提亮在 states.css） */
+/* 展开指示箭头 hover 提亮，展开态的旋转与提亮在 states.css */
 .sidebar-cat-link:hover .sidebar-chevron {
   opacity: 0.9;
 }
 
-/* ── 表单聚焦环（搜索框 / 弹窗输入框） ── */
-.search-field {
-  outline: 2px solid transparent;
-}
+/* MARK: 表单聚焦环（搜索框与弹窗输入框） */
 .search-field:has(input:focus-visible) {
   outline-color: var(--color-brand);
 }
@@ -1879,4 +1893,65 @@ nav-quick-add dialog {
 .quick-field:focus {
   border-color: var(--color-brand);
   box-shadow: none;
+}
+
+/* MARK: 断点覆盖 */
+@media (max-width: 1023.98px) {
+
+  .nav-fab {
+    transition:
+      transform 0.28s var(--ease-pop),
+      translate var(--dur-base) var(--ease-ui),
+      opacity 0.22s var(--ease-ui),
+      color var(--dur-base) var(--ease-ui),
+      box-shadow var(--dur-base) var(--ease-ui);
+  }
+
+  body.is-scrolling .nav-fab {
+    transform: translateX(calc(100% + 2rem));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sidebar-header {
+    display: flex;
+  }
+
+  .topbar-menu,
+  .topbar-quick {
+    display: none;
+  }
+
+  .topbar-inner {
+    position: relative;
+  }
+
+  .topbar-brand {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    margin: 0;
+    transform: translate(-50%, -50%);
+  }
+
+  .quick-tile-wrap,
+  #quick-tiles > .add-tile {
+    flex: 0 0 132px;
+    width: 132px;
+  }
+
+  .cat-more {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  .cat-tab {
+    font-size: var(--text-caption);
+    padding: 0 8px;
+  }
+
+  .ctx-btn {
+    min-height: 44px;
+  }
 }

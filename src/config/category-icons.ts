@@ -1,4 +1,4 @@
-/** yaml 分类 icon 语义键 → iconify lucide 名 */
+/** YAML 分类 icon 的语义键 → iconify lucide 名 */
 export const CATEGORY_ICON_NAMES: Record<string, string> = {
   building: 'school',
   book: 'presentation',

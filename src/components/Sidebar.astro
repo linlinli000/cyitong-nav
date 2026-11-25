@@ -1,4 +1,5 @@
 ---
+/** 侧栏：分类手风琴、子分类链接、底部链接与折叠按钮 */
 import type { CollectionEntry } from 'astro:content';
 import { Icon } from 'astro-icon/components';
 import { categoryIcon } from '../config/category-icons';
@@ -12,7 +13,7 @@ interface Props {
 
 const { categories, isHome } = Astro.props;
 
-// 内容页无分类区块，锚点须带回首页路径
+// 内容页没有分类区块，锚点带回首页路径
 const catAnchor = (id: string): string => (isHome ? `#${id}` : `/#${id}`);
 ---
 
@@ -75,7 +76,7 @@ const catAnchor = (id: string): string => (isHome ? `#${id}` : `/#${id}`);
         <span class="footer-link-label">收起</span>
       </button>
     </div>
-    <!-- 移动端：站内链接（投稿/关于），顺序与右侧工具箱抽屉一致 -->
+    <!-- 移动端：站内链接，顺序与右侧工具箱抽屉一致 -->
     <div class="sidebar-footer-links">
       {FOOTER_LINKS.map((l) => (
         <a href={l.href} class="footer-link">
@@ -89,4 +90,4 @@ const catAnchor = (id: string): string => (isHome ? `#${id}` : `/#${id}`);
   </div>
 </aside>
 
-<div data-sidebar-backdrop hidden class="fixed inset-0 z-(--z-overlay) bg-black/40 lg:hidden"></div>
+<div data-sidebar-backdrop hidden class="fixed inset-0 z-(--z-overlay) bg-(--scrim) lg:hidden"></div>

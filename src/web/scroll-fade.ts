@@ -1,4 +1,5 @@
-/** 横向滚动容器端缘渐隐 */
+/** 横向滚动容器的端缘渐隐，结果写到 data-fade-x 供 CSS 取用 */
+// 1px 容差：亚像素滚动位置会让 scrollLeft 与 max 差零点几
 const EDGE = 1;
 
 export function updateScrollFade(el: HTMLElement): void {
@@ -12,7 +13,7 @@ export function updateScrollFade(el: HTMLElement): void {
   el.dataset.fadeX = atStart && atEnd ? 'none' : atStart ? 'end' : atEnd ? 'start' : 'both';
 }
 
-/** 挂载滚动/尺寸监听并同步初始态，返回卸载函数 */
+/** 挂载滚动与尺寸监听，同步初始态，返回卸载函数 */
 export function watchScrollFade(el: HTMLElement): () => void {
   let raf = 0;
   const queue = (): void => {

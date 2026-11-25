@@ -1,4 +1,5 @@
 ---
+/** 分类卡：标题、子分类 tab、链接栅格与展开按钮 */
 import type { CollectionEntry } from 'astro:content';
 import { Icon } from 'astro-icon/components';
 import { categoryIcon } from '../config/category-icons';
@@ -83,7 +84,7 @@ const { category } = Astro.props;
     }
   </div>
 
-  <!-- SSR 静态 hidden，JS 按页数增强 -->
+  <!-- 静态 hidden，脚本按页数接管 -->
   <div class="cat-foot" hidden>
     <button
       type="button"

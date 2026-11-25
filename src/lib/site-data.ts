@@ -1,11 +1,11 @@
-/** 站点数据读取口（服务端专用） */
+/** 站点数据读取口，服务端专用 */
 
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { execSync } from 'node:child_process';
 import type { SiteRecord } from '../web/shared/search-utils';
 import { iconUrl } from '../web/shared/icon-path';
 
-/** 收录数据最后提交日期（构建期读 git ） */
+/** 收录数据的最后提交日期，构建期读 git log */
 export const lastUpdated = execSync('git log -1 --format=%cs -- src/content/sites', {
   encoding: 'utf8',
 }).trim();
@@ -35,7 +35,7 @@ export async function getSiteData(): Promise<SiteData> {
   return { categories, searchIndex, totalLinks: searchIndex.length };
 }
 
-/** 分类下的链接总数（侧栏与分类块共用） */
+/** 分类下的链接总数，侧栏与分类块共用 */
 export function categoryLinkCount(cat: CollectionEntry<'sites'>): number {
   return cat.data.subs.reduce((n, s) => n + s.links.length, 0);
 }

@@ -1,4 +1,4 @@
-/** 常用磁贴行控制器：pinned → 最近 → SSG 默认集三层合并渲染 */
+/** 常用磁贴行：pinned、最近、SSG 默认集三层合并渲染 */
 import {
   MAX_PINS,
   MAX_STORE,
@@ -20,15 +20,16 @@ import { updateScrollFade, watchScrollFade } from '../scroll-fade';
 import { placeBelow } from '../place';
 import { storageSetJson } from '../storage';
 
-/** 行内磁贴上限：9 磁贴 + 添加格 = 10 格，桌面 10 列、移动端 2 行×5 列正好铺满 */
+/** 行内磁贴上限：9 磁贴加 1 个添加格共 10 格，桌面 10 列、移动端 2 行 5 列正好铺满 */
 const MAX_SHOW = 9;
 const LONG_PRESS_MS = 500;
+// 10px 位移即判定为滚动，长按作废
 const MOVE_CANCEL_PX = 10;
 
 let defaultItems: QuickSite[] | null = null;
 let stopQuickFade: (() => void) | null = null;
 
-/** SSG 默认磁贴只在首帧存在于 DOM，读出数据后缓存（innerHTML 重建后仍可用） */
+/** SSG 默认磁贴只存在于首帧，读出数据后缓存，innerHTML 重建后仍然可用 */
 function readDefaultItems(): QuickSite[] {
   if (defaultItems) return defaultItems;
   const wrap = document.getElementById('quick-tiles');
@@ -65,13 +66,13 @@ function renderQuickBar(): void {
   fill(loadRecents());
   fill(readDefaultItems());
 
-  // 行恒显：磁贴层空时仍保留常驻"添加"格，保证恢复入口
+  // 行恒显：磁贴清空后仍留常驻的「添加」格，作为恢复入口
   wrap.innerHTML = tiles.join('') + quickAddHtml();
   if (stopQuickFade) updateScrollFade(bar);
   else stopQuickFade = watchScrollFade(bar);
 }
 
-/** 从磁贴 DOM 读回数据（href 已由浏览器规范化，与存储形态一致） */
+/** 从磁贴 DOM 读回数据；href 已被浏览器规范化，与存储形态一致 */
 function tileItemOf(el: Element): { item: QuickSite; a: HTMLAnchorElement } | null {
   const a = el.closest('.quick-tile-wrap')?.querySelector<HTMLAnchorElement>('a[data-title]');
   if (!a || !a.dataset.title) return null;
@@ -89,7 +90,7 @@ function togglePin(item: QuickSite): void {
       return;
     }
     pins.push(item);
-    // 固定即解除"已移除"，否则渲染层过滤会让它不出现
+    // 固定即解除「已移除」，否则渲染层的过滤会把它挡掉
     const hidden = loadHidden();
     hidden.delete(item.url);
     saveHidden(hidden);
@@ -111,7 +112,9 @@ function dismissTile(item: QuickSite): void {
   renderQuickBar();
 }
 
-// ── 右键/长按菜单（触屏无 hover 的主操作路径） ──
+// MARK: - 右键与长按菜单
+
+// 触屏没有 hover，长按是这里的主操作路径
 
 let menuEl: HTMLElement | null = null;
 let menuTile: HTMLAnchorElement | null = null;
@@ -162,7 +165,7 @@ function openTileMenu(a: HTMLAnchorElement): void {
     ${pinned ? '<button type="button" role="menuitem" data-menu-edit>编辑</button>' : ''}
     <button type="button" role="menuitem" data-menu-dismiss>移除</button>`;
   menuEl.hidden = false;
-  // 磁贴下方居中，越界翻转/夹边
+  // 磁贴下方居中，越界翻转并夹边
   const r = a.getBoundingClientRect();
   const { left, top } = placeBelow(r, menuEl.offsetWidth, menuEl.offsetHeight, 6, 8);
   menuEl.style.left = `${left}px`;
@@ -171,7 +174,7 @@ function openTileMenu(a: HTMLAnchorElement): void {
   menuEl.querySelector('button')?.focus({ preventScroll: true });
 }
 
-/** 菜单动作重渲染后把焦点还给同址磁贴；磁贴已不在（移除）则还给添加格，避免焦点落 body */
+/** 菜单动作会重渲染磁贴行，焦点还给同址磁贴；磁贴已被移除则还给添加格，避免焦点掉回 body */
 function focusTile(url: string | undefined): void {
   if (!url) return;
   const wrap = document.getElementById('quick-tiles');
@@ -181,9 +184,9 @@ function focusTile(url: string | undefined): void {
   target?.focus({ preventScroll: true });
 }
 
-/** 长按 500ms 弹菜单；位移超阈值（滚动）或松手即取消。松手后的 click 由 capture 拦一次 */
+/** 长按 500ms 弹菜单；位移超阈值或松手即取消。松手后的 click 由 capture 拦一次 */
 function onPointerDown(e: PointerEvent): void {
-  // 新按压开始即作废上次长按的拦击标记：触屏长按松手常不发 click，标记不能跨手势残留
+  // 新的按压开始即作废上次长按的拦截标记：触屏长按松手常不发 click，标记不能跨手势残留
   suppressClick = false;
   if (!e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return;
   const a =
@@ -219,14 +222,14 @@ function onContextMenu(e: MouseEvent): void {
   if (!(e.target instanceof Element)) return;
   const a = e.target.closest<HTMLAnchorElement>('.quick-tile-wrap a.quick-tile');
   if (!a) return;
-  // 原生长按/右键菜单被自定义菜单替代；与长按计时双通道（iOS 无 contextmenu），防重入
+  // 系统菜单被自定义菜单替代；与长按计时是两条通道（iOS 没有 contextmenu），防止重入
   e.preventDefault();
   if (pressTimer) clearTimeout(pressTimer);
   pressTimer = null;
   openTileMenu(a);
 }
 
-/** 长按弹菜单后拦掉紧随的 click，避免误触发磁贴链接 */
+/** 长按弹菜单后拦掉紧随的 click，免得误触磁贴链接 */
 function onClickCapture(e: MouseEvent): void {
   if (!suppressClick) return;
   suppressClick = false;
@@ -250,10 +253,10 @@ function showToast(msg: string): void {
   toastTimer = window.setTimeout(() => el.classList.remove('show'), 2200);
 }
 
-/** 加号格派发打开添加弹窗 + 点击记账（卡片/搜索结果/磁贴统一走 a[data-title]） */
+/** 添加格派发打开事件，并统一记账最近使用（卡片、搜索结果、磁贴都走 a[data-title]） */
 function onDocClick(e: MouseEvent): void {
   if (!(e.target instanceof Element)) return;
-  // 菜单外任意点击即关（菜单内部点击由自身 handler 处理，长按那一下已被 capture 拦掉）
+  // 菜单外任意点击即关；菜单内点击由自身处理，长按那一下已被 capture 拦掉
   if (menuEl && !menuEl.hidden && !e.target.closest('.quick-menu')) closeTileMenu();
   if (e.target.closest('[data-quick-add]')) {
     document.dispatchEvent(
@@ -270,7 +273,7 @@ function onDocClick(e: MouseEvent): void {
   if (prev.length === 0 || prev[0].url !== item.url) setTimeout(renderQuickBar, 0);
 }
 
-/** 其他标签页改了磁贴数据时同步（storage 事件只在跨标签写入时触发，本页自己的写入不会） */
+/** storage 事件只在其他标签页写入时触发，本页自己的写入不会走到这里 */
 function onStorage(e: StorageEvent): void {
   if (e.key === null || e.key === QUICK_PINNED_KEY || e.key === QUICK_HIDDEN_KEY || e.key === RECENT_KEY) {
     renderQuickBar();
@@ -279,9 +282,9 @@ function onStorage(e: StorageEvent): void {
 
 let inited = false;
 
-// ── 添加格点击回弹 ──
+// MARK: - 添加格回弹
 
-/** 委托到 document：客户端重建磁贴后依然有效 */
+/** 委托到 document，客户端重建磁贴后依然有效 */
 const onAddTileClick = (e: MouseEvent): void => {
   const btn = (e.target as Element).closest<HTMLElement>('#quick-tiles > .add-tile');
   if (!btn) return;

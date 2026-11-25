@@ -6,7 +6,7 @@ import { BREAKPOINT_LG } from '../shared/breakpoints';
 import { scrollBehavior } from '../motion';
 import type { NavCatTabs } from './nav-cat-tabs';
 
-/** 滚动高亮锚点：视口高度的 18% */
+/** 滚动高亮的判定线：视口高度的 18% */
 const SPY_ANCHOR = 0.18;
 
 class NavSidebar extends HTMLElement {
@@ -27,7 +27,7 @@ class NavSidebar extends HTMLElement {
   private onDocClick = (e: MouseEvent): void => {
     if ((e.target as Element).closest('[data-sidebar-toggle]')) {
       e.preventDefault();
-      // 移动端「收起」= 关闭抽屉；桌面端才是折叠成图标条
+      // 移动端「收起」等于关抽屉，桌面端才是折叠成图标条
       if (window.innerWidth < BREAKPOINT_LG) {
         if (this.drawerOpen()) this.closeDrawer();
         return;
@@ -38,7 +38,7 @@ class NavSidebar extends HTMLElement {
     const opener = (e.target as Element).closest<HTMLElement>('[data-mobile-nav-open]');
     if (opener) {
       e.preventDefault();
-      // 同一个按钮兼作关闭：抽屉已开时再点（此时图标是 ×）直接收起
+      // 同一个按钮兼作关闭，此时图标已切成 ×
       if (this.drawerOpen()) {
         this.closeDrawer();
         return;
@@ -48,13 +48,13 @@ class NavSidebar extends HTMLElement {
     }
   };
 
-  /** 互斥让位订阅：其他浮层打开时收起自家抽屉 */
+  /** 让位订阅：其他浮层打开时收起自家抽屉 */
   private unyield: (() => void) | null = null;
 
   private onSubLinkClick = (e: MouseEvent): void => {
     const link = (e.target as Element).closest<HTMLAnchorElement>('a.sub-link[data-sub-id]');
     if (!link) return;
-    // 内容页子链接指向首页锚点，交给浏览器导航
+    // 内容页的子链接指向首页锚点，交给浏览器导航
     if (!link.getAttribute('href')?.startsWith('#')) return;
     e.preventDefault();
     this.closeDrawer();
@@ -63,13 +63,13 @@ class NavSidebar extends HTMLElement {
 
   private onDocKeydown = (e: KeyboardEvent): void => {
     if (e.key !== 'Escape') return;
-    // 焦点在 modal dialog 内时 Esc 归它消费，侧栏不连带关闭
+    // 焦点在 modal dialog 里时 Esc 归它，侧栏不连带关闭
     if (isDialogEsc(e)) return;
     if (this.flyout.isOpen()) {
       this.flyout.close(true);
       return;
     }
-    // 仅在自家抽屉打开时收起
+    // 只在自家抽屉打开时收起
     if (this.drawerOpen()) this.closeDrawer();
   };
 
@@ -125,13 +125,13 @@ class NavSidebar extends HTMLElement {
     if (this.drawerOpen()) unlockScroll();
   }
 
-  // ── 折叠/展开 ──
+  // MARK: - 折叠与展开
 
   private drawerOpen(): boolean {
     return !!this.backdrop && !this.backdrop.hidden;
   }
 
-  // .open 与 aria-expanded 只在此处同切
+  // .open 与 aria-expanded 只在这里一起切换
   private setGroupOpen(group: HTMLElement, open: boolean): void {
     group.classList.toggle('open', open);
     group.querySelector<HTMLElement>('.sidebar-cat-toggle')?.setAttribute('aria-expanded', String(open));
@@ -141,7 +141,7 @@ class NavSidebar extends HTMLElement {
     this.addEventListener('click', this.onToggleClick);
   }
 
-  // ── 滚动监听 ──
+  // MARK: - 滚动高亮
 
   private initSpy(): void {
     this.sections = [...document.querySelectorAll<HTMLElement>('[data-spy]')];
@@ -178,20 +178,20 @@ class NavSidebar extends HTMLElement {
       else link.removeAttribute('aria-current');
     });
 
-    // 侧栏默认只列主分类，子分类由点击展开；这里仅同步高亮与滚动位置
+    // 侧栏只列主分类，子分类点开才见；这里只同步高亮与滚动位置
     const group = this.querySelector<HTMLElement>(`.sidebar-group[data-cat="${id}"]`);
     if (group) {
       group.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
     }
   }
 
-  // ── 桌面端图标条（折叠/展开） ──
+  // MARK: - 图标条
 
   private isCollapsed(): boolean {
     return !!this.aside?.classList.contains('is-collapsed') && window.innerWidth >= BREAKPOINT_LG;
   }
 
-  /** 折叠态只在本次会话内有效，不写入 localStorage —— 每次加载桌面端都默认展开 */
+  /** 折叠态只活在本次会话，不写 localStorage；桌面端每次加载都默认展开 */
   private toggleRail(): void {
     this.aside?.classList.toggle('is-collapsed');
     this.syncToggleState();
@@ -211,12 +211,12 @@ class NavSidebar extends HTMLElement {
     this.focusCategory(group.dataset.cat, '');
   }
 
-  /** 滚到分类块并切 tab；侧栏分类项（filter 空）与子链接共用 */
+  /** 滚到分类块并切 tab，侧栏分类项与子链接共用 */
   private focusCategory(cat: string | undefined, filter: string): void {
     if (!cat) return;
     const section = document.querySelector<HTMLElement>(`[data-cat-block="${cat}"]`);
     if (!section) {
-      // 内容页无分类区块：回首页锚点，页内也没有则静默
+      // 内容页没有分类区块：回首页锚点，页内也没有分类块就静默
       if (!document.querySelector('[data-cat-block]')) window.location.href = `/#${cat}`;
       return;
     }
@@ -225,7 +225,7 @@ class NavSidebar extends HTMLElement {
     this.setActive(cat);
   }
 
-  // ── 收起态浮层 ──
+  // MARK: - 收起态浮层
 
   private initFlyout(): void {
     this.flyout.mount();
@@ -237,7 +237,7 @@ class NavSidebar extends HTMLElement {
     this.addEventListener('click', this.flyout.onItemClick);
   }
 
-  // ── 移动端抽屉 ──
+  // MARK: - 移动端抽屉
 
   private initDrawer(): void {
     document.addEventListener('click', this.onDocClick);
@@ -254,25 +254,26 @@ class NavSidebar extends HTMLElement {
   }
 
   private openDrawer(): void {
-    // 先广播，让已打开的工具箱 / 历史面板收起
+    // 先广播，让已开的工具箱与历史面板收起
     announceOverlayOpen('sidebar');
     this.aside?.classList.remove('-translate-x-full');
     this.aside?.classList.add('translate-x-0');
     if (this.backdrop) this.backdrop.hidden = false;
     lockScroll();
     this.setOpenerExpanded(true);
-    // 焦点落抽屉自身（tabindex="-1"）：键盘打开时焦点环在抽屉上，鼠标打开不显环
+    // 焦点落在抽屉自身（tabindex="-1"）：键盘打开时焦点环在抽屉上，鼠标打开不显环
     this.aside?.focus({ preventScroll: true });
   }
 
   private closeDrawer(): void {
     const wasOpen = this.drawerOpen();
+    this.flyout.close(false);
     this.aside?.classList.remove('translate-x-0');
     this.aside?.classList.add('-translate-x-full');
     if (this.backdrop) this.backdrop.hidden = true;
     unlockScroll();
     this.setOpenerExpanded(false);
-    // 仅从打开态关闭时归还焦点
+    // 只从打开态关闭时才归还焦点
     if (wasOpen) this.mobileOpener?.focus({ preventScroll: true });
   }
 

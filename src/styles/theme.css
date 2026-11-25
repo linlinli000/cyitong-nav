@@ -1,8 +1,9 @@
-/* 视觉主题层：页面骨架、侧栏几何、Hero / 分类卡 / 工具箱的布局与视觉（默认视觉见 components.css，激活态见 states.css） */
+/* 视觉层：页面骨架、侧栏几何，以及 hero、分类卡、工具箱的布局与视觉
+   默认视觉见 components.css，激活态见 states.css */
 
-/* ── 页面骨架 ── */
+/* MARK: 页面骨架 */
 .hero-wrap {
-  /* 渐变尾巴伸到内容区之下供侧栏毛玻璃磨砂；padding + 负 margin 只拉长绘制盒，不改内容起点 */
+  /* 渐变尾巴伸到内容区之下，给侧栏毛玻璃供料。padding 加负 margin 只拉长绘制盒，不动内容起点 */
   --hero-tail: 150px;
   position: relative;
   margin-top: calc(-1 * var(--nav-h));
@@ -10,17 +11,17 @@
   padding-bottom: var(--hero-tail);
   margin-bottom: calc(-1 * var(--hero-tail));
   background: var(--hero-grad);
-  /* 刻意不建层叠上下文：尾巴须退到 .page-shell 之下以免盖住首张分类卡；搜索下拉层级改由 .hero-search 自带 z-index */
+  /* 刻意不建层叠上下文，尾巴才退得到 .page-shell 之下，否则会盖住首张分类卡；搜索下拉的层级由 .hero-search 自带 z-index */
 }
 
-/* 底缘渐隐化进底色而非硬切；终点用 transparent（预乘 alpha 插值，亮暗通用） */
+/* 底缘渐隐化进底色而不是硬切，终点用 transparent，靠预乘 alpha 插值，明暗通用 */
 .hero-wrap::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  /* 渐隐只发生在尾巴里（胶囊条下方），避免把快捷条洗成灰的 */
+  /* 渐隐只发生在尾巴里，即胶囊条下方，免得把快捷条洗灰 */
   height: var(--hero-tail);
   background: linear-gradient(to top, var(--color-surface) 0%, transparent 100%);
   pointer-events: none;
@@ -28,7 +29,7 @@
 
 .page-shell {
   position: relative;
-  /* 压在 hero 尾巴之上：分类卡不透明，渐变只从侧栏那一条缝里透出来 */
+  /* 压在 hero 尾巴之上：分类卡不透明，渐变只从侧栏那条缝里透出来 */
   z-index: var(--z-content);
   max-width: var(--page-max);
   margin: 0 auto;
@@ -50,7 +51,7 @@ nav-sidebar {
   min-width: 0;
 }
 
-/* 内容页桌面端不显示侧栏：分类导航只属于首页，内容区占满整行 */
+/* 内容页桌面端不显示侧栏，分类导航只属于首页，内容区占满整行 */
 @media (min-width: 1024px) {
   body.page-inner .page-shell > nav-sidebar {
     display: none;
@@ -62,12 +63,12 @@ nav-sidebar {
 }
 
 
-/* ── 侧栏：190px 毛玻璃浮卡 ── */
+/* MARK: 侧栏 */
 #sidebar {
   position: sticky;
   top: calc(var(--nav-h) + var(--gutter));
   width: 100%;
-  /* 高度随内容自适应，收起栏跟在分类列表后面（不强制贴底） */
+  /* 高度随内容走，收起栏跟在分类列表后面，不强制贴底 */
   height: auto;
   max-height: calc(100dvh - var(--nav-h) - 20px);
   display: flex;
@@ -82,14 +83,14 @@ nav-sidebar {
   line-height: 1.5;
   overflow: hidden;
   z-index: var(--z-rail);
-  /* Tailwind v4 的 -translate-x-full 走 translate 属性，这里统一只由 transform 控制 */
+  /* Tailwind v4 的 -translate-x-full 落在 translate 属性上，位移统一交给 transform 控制 */
   translate: none !important;
   transform: translateX(0);
 }
 
 
 
-/* 侧栏内部滚动不显示滚动条（滚轮 / 触摸仍可滚） */
+/* 侧栏内部滚动不显示滚动条，滚轮与触摸仍然可滚 */
 #sidebar,
 #sidebar nav[aria-label="分类导航"] {
   scrollbar-width: none;
@@ -100,26 +101,6 @@ nav-sidebar {
 #sidebar nav[aria-label="分类导航"]::-webkit-scrollbar {
   display: none;
 }
-
-/* 收起态在图标条右侧弹出的子分类浮层：与侧栏同一套毛玻璃悬浮层 */
-.sidebar-flyout {
-  /* 高于侧栏(z-rail)，低于顶栏(z-topbar)：任何滚动位置都不会被分类卡 / tab 压住 */
-  z-index: var(--z-flyout);
-  border-radius: var(--r-lg);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-shadow);
-}
-
-.sidebar-flyout.sidebar-tip {
-  border-radius: var(--r-md);
-  background: var(--glass-bg);
-  -webkit-backdrop-filter: var(--glass-blur);
-  backdrop-filter: var(--glass-blur);
-  box-shadow: var(--glass-shadow);
-}
-
 
 #sidebar nav[aria-label="分类导航"] {
   flex: 1 1 auto;
@@ -134,9 +115,9 @@ nav-sidebar {
 }
 
 
-/* 桌面折叠成 60px 图标条 */
+/* 桌面端折叠成 60px 图标条 */
 @media (min-width: 1024px) {
-  /* 桌面常驻，忽略移动抽屉留下的 -translate-x-full */
+  /* 桌面端常驻，忽略移动抽屉留下的 -translate-x-full */
   #sidebar,
   #sidebar.-translate-x-full {
     transform: translateX(0) !important;
@@ -157,7 +138,7 @@ nav-sidebar {
   }
 }
 
-/* ── Hero：渐变 + 居中搜索 + 底部胶囊条 ── */
+/* MARK: Hero */
 .hero {
   height: 340px;
   max-width: var(--page-max);
@@ -170,7 +151,7 @@ nav-sidebar {
 }
 
 .hero-lead {
-  /* 77px 空白 + 44px 搜索 tab 位：让搜索框落在 hero 内 y=121，与设计稿 y=201 对齐 */
+  /* 77px 空白加 44px 搜索 tab 位：让搜索框落在 hero 内 y=121，与设计稿的 y=201 对齐 */
   height: 121px;
   flex: 0 0 121px;
   display: flex;
@@ -205,7 +186,7 @@ nav-sidebar {
 }
 
 .hero-search {
-  /* 不建层叠上下文：下拉自带 --z-overlay 即可压过分类卡；若给 z-index 会把移动端抽屉锁死在 z=1 反被搜索框盖住 */
+  /* 不建层叠上下文，下拉自带 --z-overlay 就压过分类卡；给了 z-index 反而把移动端抽屉锁在 z=1，被搜索框盖住 */
   width: min(800px, 100%);
   flex: 0 0 auto;
 }
@@ -217,6 +198,7 @@ nav-sidebar {
   background: var(--color-field);
   box-shadow: none;
   gap: 4px;
+  outline: 2px solid transparent;
 }
 
 .search-field input {
@@ -230,17 +212,6 @@ nav-sidebar {
 
 .search-field input::placeholder {
   color: var(--color-muted);
-}
-
-.ctx-btn {
-  font-size: var(--text-dense);
-  color: var(--color-muted);
-  padding: 0.3rem 0.4rem;
-}
-
-.ctx-btn:hover {
-  color: var(--color-ink);
-  background: var(--color-tint);
 }
 
 .search-field > span[aria-hidden="true"] {
@@ -325,67 +296,23 @@ nav-sidebar {
   border-color: #b07cf0;
 }
 
-.quick-tile {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 4px;
-  height: 100%;
-  padding: 0 6px;
-  border-radius: 0;
-  background: transparent;
-}
-
-.quick-tile img,
-.quick-tile .icon-fallback {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
-  border-radius: 4px;
-  object-fit: contain;
-}
-
-.quick-tile > span {
-  min-width: 0;
-  max-width: none;
-  flex: 1 1 auto;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-  font-size: var(--text-note);
-  font-weight: 500;
-  line-height: 1.4;
-  /* 白底磁贴上用比 --color-ink 更深的灰；暗色由 .dark .quick-tile > span 覆盖回 ink */
-  color: #1f2937;
-  text-align: left;
-}
-
-.quick-tile:hover > span {
-  color: var(--color-brand);
-}
-
-.quick-tile:hover img {
-  transform: none;
-}
-
-/* 桌面 hover 磁贴轻微上浮；只用断点判定，不叠加 (hover:hover)（无头浏览器下为 false 会整条失效） */
+/* 桌面 hover 磁贴上浮。只用断点判定，不叠 (hover:hover)：无头浏览器里它是 false，规则会整条失效 */
 @media (min-width: 1024px) {
   .quick-tile-wrap {
-    transition: transform 0.18s var(--ease-pop);
+    transition: transform var(--dur-hover) var(--ease-pop);
   }
 
   .quick-tile-wrap:hover {
     transform: translateY(-2px);
   }
 
-  /* 「添加」格：保留原有的 border/background/color 过渡，只补 transform */
+  /* 「添加」格沿用原有的 border、background、color 过渡，这里只补 transform */
   #quick-tiles > .add-tile {
     transition:
       border-color var(--dur-base) var(--ease-ui),
       background var(--dur-base) var(--ease-ui),
       color var(--dur-base) var(--ease-ui),
-      transform 0.18s var(--ease-pop);
+      transform var(--dur-hover) var(--ease-pop);
   }
 
   #quick-tiles > .add-tile:hover {
@@ -432,7 +359,7 @@ nav-sidebar {
   transform: rotate(90deg) scale(1.08);
 }
 
-/* 点击回弹：JS 加 .is-pop，动画结束移除，可重复触发 */
+/* 点击回弹：脚本加 .is-pop，动画结束即移除，可以反复触发 */
 @keyframes add-tile-pop {
   0% {
     transform: scale(1);
@@ -467,7 +394,7 @@ nav-sidebar {
   color: var(--color-muted);
 }
 
-/* ── 分类卡 + 子分类 pill ── */
+/* MARK: 分类卡 */
 .cat-list {
   padding: 0;
   margin: 0;
@@ -522,12 +449,12 @@ nav-sidebar {
 }
 
 .cat-tabs {
-  /* 不吃满剩余空间：留给 .cat-more-line 那根 2px 线，否则线宽恒为 0 */
+  /* 不吃满剩余空间，留给 .cat-more-line 那根 2px 线，否则线宽恒为 0 */
   flex: 0 1 auto;
   min-width: 0;
 }
 
-/* 分段控件底槽：浅灰圆角条，active 为实底胶囊 */
+/* 分段控件的底槽是浅灰圆角条，active 项为实底胶囊 */
 .cat-tabs > div > div {
   display: flex;
   align-items: center;
@@ -539,58 +466,7 @@ nav-sidebar {
   background: var(--color-track-deep);
 }
 
-.cat-tab {
-  padding: 0 12px;
-  border-radius: var(--r-sm);
-  font-size: var(--text-dense);
-  font-weight: 300;
-  line-height: 28px;
-  color: var(--color-muted);
-  background: transparent;
-  box-shadow: none;
-  transition:
-    color var(--dur-fast) var(--ease-ui),
-    background var(--dur-fast) var(--ease-ui);
-}
-
-/* 亮色 hover 用偏亮灰底 + 深字，避免纯白底压在浅灰槽上的挖洞感；暗色用深卡底 */
-.cat-tab:hover {
-  color: var(--color-ink);
-  background: var(--color-hover);
-}
-
-.dark .cat-tab:hover {
-  color: var(--color-ink);
-  background: var(--color-card);
-}
-
-
-.cat-more {
-  flex: 0 0 auto;
-  padding: 0 4px;
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-ink);
-  /* 钉钉进步体字面偏小，12px 挨着 15px 标题读不出，抬到 13px */
-  font-size: var(--text-caption);
-  line-height: 28px;
-}
-
-.cat-more:hover {
-  color: var(--color-brand);
-  background: transparent;
-}
-
-.cat-more[hidden] {
-  display: none !important;
-}
-
-/* 箭头恢复显示，「展开 → 收起」时 180° 翻转（过渡在 global.css） */
-.cat-more-chevron {
-  transition: transform var(--dur-base) var(--ease-ui);
-}
-
-/* 增量不整块撑开，收起免滚回顶部 */
+/* 逐页增量，不整块撑开，收起时也不用滚回顶部 */
 .cat-foot {
   display: flex;
   align-items: center;
@@ -626,7 +502,7 @@ nav-sidebar {
   height: 14px;
 }
 
-/* 6 列 × 16px gap（1440 视口校准 185.17px）；保留 grid，nav-cat-tabs.ts 靠 gridTemplateColumns 算折叠行数 */
+/* 6 列、16px gap，1440 视口下每列 185.17px。保留 grid 是因为 nav-cat-tabs.ts 要靠 gridTemplateColumns 算折叠行数 */
 .cat-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -648,7 +524,9 @@ nav-sidebar {
   border-radius: var(--r-lg);
   background: var(--color-card);
   box-shadow: var(--shadow-tile);
-  transition: transform 0.25s var(--ease-ui), box-shadow 0.25s var(--ease-ui);
+  transition:
+    transform var(--dur-card) var(--ease-ui),
+    box-shadow var(--dur-card) var(--ease-ui);
 }
 
 .cat-grid > .link-tile[hidden] {
@@ -657,7 +535,7 @@ nav-sidebar {
 
 .cat-grid > .link-tile:hover {
   transform: translateY(-2px);
-  /* 蓝色投影：这一层是本站原来的签名反馈，别换成纯黑 */
+  /* 品牌蓝投影是本站的签名反馈，中性色会失去辨识度 */
   box-shadow: var(--shadow-tile), 0 12px 24px var(--color-brand-soft);
 }
 
@@ -669,27 +547,6 @@ nav-sidebar {
   margin-right: 8px;
 }
 
-/* 图标 hover 光晕：把图标自身的颜色糊到四周，形成一圈同色描边/晕影 */
-.link-tile .icon-glow {
-  position: absolute;
-  inset: -10%;
-  border-radius: 100%;
-  background-size: cover;
-  background-position: center;
-  filter: blur(10px) opacity(70%);
-  opacity: 0;
-  transform: scale(0);
-  transition:
-    transform var(--dur-slow) var(--ease-glide),
-    opacity var(--dur-slow) var(--ease-ui);
-  pointer-events: none;
-}
-
-.link-tile:hover .icon-glow {
-  opacity: 0.6;
-  transform: scale(1);
-}
-
 .link-tile .tile-icon {
   position: relative;
   width: 40px;
@@ -698,7 +555,7 @@ nav-sidebar {
   background: var(--color-tint);
   overflow: hidden;
   object-fit: contain;
-  transition: transform 0.25s var(--ease-ui);
+  transition: transform var(--dur-card) var(--ease-ui);
 }
 
 .link-tile:hover .tile-icon {
@@ -717,7 +574,7 @@ nav-sidebar {
 .link-tile .tile-title {
   display: block;
   font-size: var(--text-dense);
-  /* 标题是 <b> 包着的 14px/400；顺着 300 会显得发灰、和底色的对比被吃掉 */
+  /* 标题是 <b> 包着的 14px/400，跟着正文用 300 会发灰，和底色的对比被吃掉 */
   font-weight: 400;
   line-height: 21px;
   color: var(--color-ink);
@@ -750,11 +607,11 @@ nav-sidebar {
   text-overflow: ellipsis;
 }
 
-/* 徽章：卡片与站内搜索结果共用同一套（实底品牌色 + 白字） */
+/* 徽章在卡片与站内搜索结果共用，实底品牌色加白字 */
 .tile-badge {
   flex: 0 0 auto;
   padding: 1px 4px;
-  border-radius: 4px;
+  border-radius: var(--r-xs);
   font-size: var(--text-chip);
   line-height: 14px;
   font-weight: 400;
@@ -763,7 +620,7 @@ nav-sidebar {
   white-space: nowrap;
 }
 
-/* 跳转箭头：默认藏起、左移 4px 歪 15°，hover 滑正转 0° 定格半透明 */
+/* 跳转箭头默认藏起、左移 4px 并歪 15°，hover 时滑正转回 0°，定格在半透明 */
 .link-tile .tile-arrow {
   position: absolute;
   top: 5px;
@@ -803,7 +660,7 @@ nav-sidebar {
   }
 }
 
-/* ── 页脚 ── */
+/* MARK: 页脚 */
 footer {
   padding: 24px 0 40px;
   font-size: var(--text-dense);
@@ -820,19 +677,19 @@ footer a:hover {
 }
 
 
-/* ── 工具箱抽屉（右侧滑入，与侧栏同套毛玻璃浮层） ── */
-/* 普通 <div> 面板 + 普通遮罩 div（与左侧 <aside> 机制对称），不用 <dialog> 的 ::backdrop */
+/* MARK: 工具箱抽屉（右侧滑入） */
+/* 普通 div 面板加普通遮罩，与左侧 <aside> 机制对称，不用 <dialog> 的 ::backdrop */
 [data-role="tools-panel"] {
   position: fixed;
   top: calc(var(--nav-h) + 6px);
   right: var(--gutter);
   left: auto;
   bottom: auto;
-  /* 40 = 高于遮罩 30、低于顶栏 109，与左侧侧栏抽屉完全一致 */
+  /* 40 = 高于遮罩 30、低于顶栏 109，与左侧侧栏抽屉一致 */
   z-index: var(--z-drawer);
   width: 264px;
   max-width: calc(100vw - var(--gutter) * 2);
-  /* 定高三段式：头部「工具箱」与底部站内链接固定常显，中间翻译/网盘/邮箱自己滚 */
+  /* 定高三段式：头部「工具箱」与底部站内链接常显，中间的翻译、网盘、邮箱自己滚 */
   height: calc(100dvh - var(--nav-h) - var(--gutter) * 2 - 6px);
   max-height: calc(100dvh - var(--nav-h) - var(--gutter) * 2 - 6px);
   margin: 0;
@@ -847,18 +704,18 @@ footer a:hover {
   color: var(--color-ink);
 }
 
-/* hidden 属性隐藏面板（普通 div 需显式 display:none，避免被其他 display 声明覆盖） */
+/* hidden 要配显式的 display:none：普通 div 不像 dialog，会被别的 display 声明覆盖 */
 [data-role="tools-panel"][hidden] {
   display: none;
 }
 
-/* 面板打开时会被程序聚焦，全局 :focus-visible 会画一圈品牌色描边，这里去掉 */
+/* 面板打开时由脚本聚焦，全局 :focus-visible 会画一圈品牌色描边，这里去掉 */
 [data-role="tools-panel"]:focus,
 [data-role="tools-panel"]:focus-visible {
   outline: none;
 }
 
-/* 工具箱抽屉（含内部滚动区）与移动端快捷条：可滚动但不显示滚动条 */
+/* 工具箱抽屉与移动端快捷条可滚，但不显示滚动条 */
 [data-role="tools-panel"],
 [data-role="tools-panel"] .tools-scroll,
 #quick-bar {
@@ -872,7 +729,7 @@ footer a:hover {
   display: none;
 }
 
-/* 定高三段式：head 固定、scroll 吃剩余高度自己滚、foot 固定在底部不参与滚动 */
+/* 定高三段式：head 固定，scroll 吃满剩余高度自己滚，foot 不参与滚动 */
 [data-role="tools-panel"] .tools-inner {
   min-height: 0;
 }
@@ -889,7 +746,7 @@ footer a:hover {
   flex: 0 0 auto;
 }
 
-/* 底部固定区与滚动区之间一条淡分隔线，视觉上把「常显」和「可滚」分开 */
+/* 底部固定区与滚动区分出一条淡分隔线，把「常显」和「可滚」隔开 */
 [data-role="tools-panel"] .tools-foot {
   position: relative;
   margin-top: 4px;
@@ -905,30 +762,12 @@ footer a:hover {
   background: var(--color-divider);
 }
 
-/* 移动端：滚动中把右下两个悬浮球滑出屏幕，停手 ~260ms 再滑回 */
-@media (max-width: 1023.98px) {
-  .nav-fab {
-    transition:
-      transform 0.28s var(--ease-pop),
-      translate var(--dur-base) var(--ease-ui),
-      opacity 0.22s var(--ease-ui),
-      color var(--dur-base) var(--ease-ui),
-      box-shadow var(--dur-base) var(--ease-ui);
-  }
-
-  body.is-scrolling .nav-fab {
-    transform: translateX(calc(100% + 2rem));
-    opacity: 0;
-    pointer-events: none;
-  }
-}
-
-/* 移动端：侧栏改全高抽屉，栅格改单列 */
+/* 移动端侧栏改成全高抽屉，栅格改成单列 */
 @media (max-width: 1023.98px) {
   .page-shell {
     display: block;
     padding: 12px var(--gutter) 0;
-    /* 移动端去掉 z-index：保留会把 fixed 抽屉锁死在 z=1 被工具箱遮罩盖住；分类卡与 hero 尾巴按 DOM 顺序天然叠放 */
+    /* 移动端去掉 z-index：留着会把 fixed 抽屉锁在 z=1，被工具箱遮罩盖住；分类卡与 hero 尾巴按 DOM 顺序天然叠放 */
     z-index: auto;
   }
 
@@ -936,7 +775,7 @@ footer a:hover {
     display: contents;
   }
 
-  /* 移动端：圆角毛玻璃悬浮层，与顶栏留出间距，不再贴边铺满 */
+  /* 移动端改成圆角毛玻璃悬浮层，与顶栏留出间距，不再贴边铺满 */
   #sidebar {
     position: fixed;
     top: calc(var(--nav-h) + 6px);
@@ -945,10 +784,10 @@ footer a:hover {
     bottom: auto;
     width: 264px;
     max-width: calc(100vw - var(--gutter) * 2);
-    /* 定高三段式：头部「分类」与底部「收起」固定常显，只有分类列表超出才滚 */
+    /* 定高三段式：头部「分类」与底部「收起」常显，只有分类列表超出才滚 */
     height: calc(100dvh - var(--nav-h) - var(--gutter) * 2 - 6px);
     max-height: calc(100dvh - var(--nav-h) - var(--gutter) * 2 - 6px);
-    /* 面板本身不滚：滚动交给中间的分类列表，「收起」常驻底部 */
+    /* 面板本身不滚，滚动交给中间的分类列表，「收起」常驻底部 */
     overflow: hidden;
     padding: var(--gutter);
     border-radius: var(--r-lg);
@@ -958,10 +797,10 @@ footer a:hover {
     box-shadow: var(--glass-shadow);
     z-index: var(--z-drawer);
     transform: translateX(calc(-100% - var(--gutter) * 2));
-    transition: transform 0.24s var(--ease-pop);
+    transition: transform var(--dur-drawer) var(--ease-pop);
   }
 
-  /* 分类列表吃掉剩余高度并自己滚，「收起」固定在面板底部 */
+  /* 分类列表吃满剩余高度，自己滚，「收起」固定在面板底部 */
   #sidebar nav[aria-label="分类导航"] {
     flex: 1 1 auto;
     min-height: 0;
@@ -971,28 +810,6 @@ footer a:hover {
 
   #sidebar .sidebar-footer {
     flex: 0 0 auto;
-  }
-
-  .sidebar-header {
-    display: flex;
-  }
-
-  .topbar-menu,
-  .topbar-quick {
-    display: none;
-  }
-
-  .topbar-inner {
-    position: relative;
-  }
-
-  /* 移动端品牌绝对居中：左右按钮不参与挤压 */
-  .topbar-brand {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    margin: 0;
-    transform: translate(-50%, -50%);
   }
 
   .hero-wrap {
@@ -1006,7 +823,7 @@ footer a:hover {
     padding: 0 var(--gutter) 16px;
   }
 
-  /* 时钟区顶部留出与顶栏的呼吸，底部距搜索框 10px */
+  /* 时钟区顶部留出与顶栏的呼吸空间，底部距搜索框 10px */
   .hero-lead {
     height: 92px;
     flex-basis: 92px;
@@ -1014,13 +831,13 @@ footer a:hover {
     padding-bottom: 10px;
   }
 
-  /* 搜索框与快捷条之间用固定间距，避免 flex:1 在窄屏被撑开 */
+  /* 搜索框与快捷条之间用固定间距，免得 flex:1 在窄屏被撑开 */
   .hero-spacer {
     flex: 0 0 18px;
     min-height: 18px;
   }
 
-  /* 窄屏单行横向滚动：卡片 132×36，超长名由省略号收尾 */
+  /* 窄屏单行横向滚动，卡片 132×36，超长名用省略号收尾 */
   #quick-bar {
     height: 44px;
     min-height: 44px;
@@ -1036,13 +853,7 @@ footer a:hover {
     padding: 0 4px;
   }
 
-  .quick-tile-wrap,
-  #quick-tiles > .add-tile {
-    flex: 0 0 132px;
-    width: 132px;
-  }
-
-  /* 分类头改两行：标题 + 更多 在第一行，子分类 tab 独占第二行 */
+  /* 分类头改成两行：标题与「更多」在第一行，子分类 tab 独占第二行 */
   .cat-head {
     position: relative;
     flex-wrap: wrap;
@@ -1054,7 +865,7 @@ footer a:hover {
 
   .cat-title {
     flex: 0 0 auto;
-    /* 给绝对定位的「更多」让出位置，不影响第二行的 tab */
+    /* 给绝对定位的「更多」让位，不影响第二行的 tab */
     padding-right: 46px;
     font-size: var(--text-dense);
   }
@@ -1065,14 +876,4 @@ footer a:hover {
     margin-top: 2px;
   }
 
-  .cat-more {
-    position: absolute;
-    top: 0;
-    right: 0;
-  }
-
-  .cat-tab {
-    font-size: var(--text-caption);
-    padding: 0 8px;
-  }
 }

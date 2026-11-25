@@ -1,8 +1,9 @@
+/** 构建期为 public/icons 下的 webp 生成内容短哈希，供 URL 加版本号 */
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createHash } from 'node:crypto';
 
-/** 构建期为 public/icons 下的 webp 生成内容短哈希：URL → 哈希 */
+/** 返回 URL → 8 位哈希 */
 export function buildIconHashes(root = 'public'): Record<string, string> {
   const map: Record<string, string> = {};
   const walk = (dir: string) => {

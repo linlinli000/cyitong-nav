@@ -1,11 +1,11 @@
-/** 搜索引擎数据（纯数据模块） */
+/** 搜索引擎与联想词端点，纯数据模块 */
 
 export type SearchScope = 'site' | 'search' | 'community' | 'literature';
 
-/** 联想词 JSONP 端点（{q}=关键词、{cb}=回调名）；仅『搜索』范围配置 */
+/** 联想词 JSONP 端点，{q} 为关键词、{cb} 为回调名；只有「搜索」范围配置 */
 export interface SuggestSource {
   url: string;
-  /** 形态：su={s:[…]} / pair=[q,[…]] / bing=AS.Results[].Suggests[].Txt */
+  /** 响应形态：su 为 {s:[…]}，pair 为 [q,[…]]，bing 为 AS.Results[].Suggests[].Txt */
   shape: 'su' | 'pair' | 'bing';
 }
 
@@ -13,7 +13,7 @@ export interface Engine {
   name: string;
   url: string;
   icon: string;
-  /** 按类型检索 */
+  /** 按类型检索，下标与 nav-search 的 modeIdx 对应 */
   modes?: EngineMode[];
   suggest?: SuggestSource;
 }
@@ -26,7 +26,7 @@ export interface EngineMode {
 export interface ScopeTab {
   id: SearchScope;
   label: string;
-  /** 站内用站点 logo；其余范围待彩色素材 */
+  /** 站内用站点 logo；其余范围暂无彩色素材 */
   icon?: string;
 }
 
@@ -37,7 +37,7 @@ export const SCOPE_TABS: ScopeTab[] = [
   { id: 'literature', label: '文献检索' },
 ];
 
-/** 校验字符串是否为合法 scope（localStorage / dataset 读回共用） */
+/** 校验字符串是否为合法 scope，localStorage 与 dataset 读回共用 */
 export function isSearchScope(s: string | undefined): s is SearchScope {
   return SCOPE_TABS.some((t) => t.id === s);
 }
@@ -110,7 +110,7 @@ export const ENGINES: Record<SearchScope, Engine[]> = {
       name: '知网',
       url: 'https://kns.cnki.net/kns8s/defaultresult/index?korder=SU&kw={q}',
       icon: 'cnki',
-      // kns8s 字段码（2026-09-27 逐个实测）：SU 主题 / TI 篇名 / KY 关键词 / AB 摘要 / FT 全文 / AU 作者 / AF 作者单位 / DOI；JN 不生效（回退主题）
+      // kns8s 字段码，2026-09-27 逐个实测：SU 主题 / TI 篇名 / KY 关键词 / AB 摘要 / FT 全文 / AU 作者 / AF 作者单位 / DOI。JN 不生效，会回退主题
       modes: [
         { label: '主题', url: 'https://kns.cnki.net/kns8s/defaultresult/index?korder=SU&kw={q}' },
         { label: '篇名', url: 'https://kns.cnki.net/kns8s/defaultresult/index?korder=TI&kw={q}' },

@@ -1,4 +1,8 @@
-/** 扫码/入口 data 契约：SSR 产属性、客户端读属性，卡片/搜索索引/弹窗共用 */
+/**
+ * 卡片 data 契约：SSR 产出属性，客户端读回
+ *
+ * 卡片、搜索索引、弹窗三处共用，字段增删只动这里
+ */
 import type { Entry } from '../../content.config';
 import { escapeHtml } from './html-escape';
 
@@ -40,7 +44,7 @@ export function toCardData(src: CardSource): CardData {
   };
 }
 
-/** 值 undefined 即不带属性；SSR 用 {...} 展开，拼 DOM 用 toCardDataHtml */
+/** undefined 即不带该属性。SSR 用展开，拼 DOM 用 toCardDataHtml */
 export function toDataAttrs(data: CardData): Record<string, string> {
   const out: Record<string, string> = {};
   (Object.keys(HTML_ATTR) as (keyof CardData)[]).forEach((k) => {

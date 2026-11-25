@@ -1,4 +1,4 @@
-/* 状态覆盖层：脚本切换的激活/展开/显隐态，置于最后以覆盖默认态 */
+/* 状态层：脚本切换的激活、展开与显隐态，排在最后以覆盖默认态 */
 
 .sidebar-group.open .sidebar-sub {
   max-height: 480px;
@@ -6,6 +6,7 @@
 }
 .sidebar-group.open .sidebar-chevron {
   transform: rotate(90deg);
+  opacity: 0.9;
 }
 .link-tip-pop.show {
   opacity: 1;
@@ -38,7 +39,7 @@
 body.scrolled .topbar-pill {
   box-shadow: var(--nav-shadow);
 }
-/* 抽屉遮罩下透明药丸透黑，开着时让位回玻璃态 */
+/* 抽屉遮罩贴上来时透明药丸会透黑，所以抽屉打开时退回玻璃态 */
 body.page-inner:not(.scrolled):not(:has(#sidebar.translate-x-0, [data-role="tools-panel"]:not([hidden]))) .topbar-pill {
   background: transparent;
   -webkit-backdrop-filter: none;
@@ -63,9 +64,6 @@ body.page-inner:not(.scrolled):not(:has(#sidebar.translate-x-0, [data-role="tool
 }
 #sidebar.is-collapsed .footer-icon--open {
   display: block;
-}
-.sidebar-group.open .sidebar-chevron {
-  opacity: 0.9;
 }
 .sidebar-cat-link.active,
 .sidebar-cat-link.active:hover {

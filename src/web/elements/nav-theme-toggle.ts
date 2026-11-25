@@ -1,4 +1,8 @@
-/** <nav-theme-toggle>：切换 .dark 并持久化 */
+/**
+ * <nav-theme-toggle>：切换 .dark 并持久化
+ *
+ * 首屏的初始主题由 Layout 里的 inline 脚本决定，这里只管用户主动切换
+ */
 import { storageSet } from '../storage';
 
 class NavThemeToggle extends HTMLElement {

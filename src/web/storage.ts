@@ -1,4 +1,4 @@
-/** localStorage 安全读写：禁用或损坏时回退 */
+/** localStorage 安全读写；被禁用或数据损坏时回退到默认值 */
 
 export function storageGet(key: string, fallback: string): string {
   try {
@@ -24,6 +24,7 @@ export function storageGetJson<T>(key: string, fallback: T): T {
   }
 }
 
+/** 写入失败返回 false：配额耗尽或隐私模式下 setItem 会抛 */
 export function storageSetJson(key: string, value: unknown): boolean {
   try {
     localStorage.setItem(key, JSON.stringify(value));

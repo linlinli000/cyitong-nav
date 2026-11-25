@@ -1,4 +1,4 @@
-/** 顶栏搜索历史面板：开合、tab 切换、回放与清空 */
+/** 顶栏搜索历史面板的开合、tab 切换与清空 */
 import { isSearchScope, type SearchScope } from '../config/search-engines';
 import { announceOverlayOpen, isDialogEsc, onOverlayOpen } from './overlay';
 import {
@@ -41,7 +41,7 @@ export function initTopbarHistory(): void {
     histPop.focus({ preventScroll: true });
   };
 
-  /** Esc / 开关按钮播退出动画；外部点击 / 回放 / 互斥让位立即隐藏，不 lingering 盖住新内容 */
+  /** Esc 与开关按钮走退出动画；外部点击、回放、让位立即隐藏，不压在新内容上 */
   const closeHist = (animated: boolean): void => {
     if (histPop.hidden || closing) return;
     histBtn.setAttribute('aria-expanded', 'false');
@@ -54,7 +54,7 @@ export function initTopbarHistory(): void {
   };
 
   histPop.addEventListener('animationend', (e) => {
-    // 入场动画也落在 histPop 上，只认退出态
+    // 入场动画也落在 histPop 上，这里只认退出态
     if (e.target === histPop && closing) finishClose(histPop.contains(document.activeElement));
   });
 
@@ -106,7 +106,7 @@ export function initTopbarHistory(): void {
 
   document.addEventListener('click', (e) => {
     if (histPop.hidden) return;
-    // 面板内切 tab 会重建 innerHTML，target 已脱离文档，用事件路径判断归属
+    // 切 tab 会重建 innerHTML，target 已脱离文档，归属改按事件路径判断
     const path = e.composedPath();
     if (path.includes(histPop)) return;
     if (path.some((n) => n instanceof Element && n.hasAttribute('data-topbar-history-open'))) return;

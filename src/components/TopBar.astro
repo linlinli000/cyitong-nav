@@ -1,4 +1,5 @@
 ---
+/** 顶栏：品牌、导航、快捷下拉与图标区，附带历史浮层和工具箱抽屉 */
 import { Icon } from 'astro-icon/components';
 import { TOOLS } from '../config/topbar-tools';
 import { FOOTER_LINKS, brandHref } from '../config/site-links';
@@ -11,14 +12,14 @@ interface Props {
 const { isHome } = Astro.props;
 const path = Astro.url.pathname;
 
-/** 顶栏主导航：与站内页面一一对应 */
+/** 主导航，与站内页面一一对应 */
 const NAV = [
   { label: '首页', href: '/', icon: 'lucide:home', current: isHome },
   { label: '投稿与反馈', href: '/contribute/', icon: 'lucide:edit-3', current: path.startsWith('/contribute') },
   { label: '关于本站', href: '/about/', icon: 'lucide:info', current: path.startsWith('/about') },
 ];
 
-/** 右侧快捷项：只用带下拉的三组工具（翻译 / 网盘 / 邮箱），不再放站内锚点文字链 */
+/** 右侧快捷项：只有带下拉的三组工具，不放站内文字链 */
 const QUICK = TOOLS;
 ---
 
@@ -161,7 +162,7 @@ const QUICK = TOOLS;
   </div>
 </header>
 
-<!-- 顶栏搜索历史：默认展示引擎搜索，tab 切换站内/社区/文献各自的隔离历史 -->
+<!-- 搜索历史浮层：默认引擎搜索，tab 切到站内、社区、文献各自独立的历史 -->
 <div class="topbar-history" data-topbar-history tabindex="-1" hidden>
   <div class="history-head">
     <span>搜索历史</span>
@@ -173,11 +174,11 @@ const QUICK = TOOLS;
   <div class="history-body" data-history-body></div>
 </div>
 
-<!-- 移动端工具箱抽屉（翻译/网盘/邮箱全量 + 底部站内链接）：
-     与左侧侧栏同一套机制——普通定位面板 + 普通遮罩 div，不用 <dialog> 的 ::backdrop（会走 top layer 盖住另一个抽屉） -->
+<!-- 移动端工具箱抽屉：全量工具加底部站内链接。与侧栏同一套机制，普通面板加遮罩，
+     不用 <dialog> 的 ::backdrop，它走 top layer 会盖住另一个抽屉 -->
 <nav-tools>
-  <div data-tools-backdrop hidden class="fixed inset-0 z-(--z-overlay) bg-black/40"></div>
-  <!-- 面板几何/视觉全在 theme.css：无层规则优先于 utility 层，挂 class 只会被覆盖 -->
+  <div data-tools-backdrop hidden class="fixed inset-0 z-(--z-overlay) bg-(--scrim)"></div>
+  <!-- 面板的几何与视觉都在 theme.css：无层规则压过 utility 层，这里挂 class 会被覆盖 -->
   <div data-role="tools-panel" tabindex="-1" hidden>
     <div class="tools-inner flex h-full flex-col">
       <div class="tools-head">

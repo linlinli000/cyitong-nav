@@ -1,4 +1,8 @@
-/** 构建运行期图标 sprite（服务端专用：内含 lucide 全量 JSON 与 src/icons 本地 SVG，禁被客户端导入）*/
+/**
+ * 构建期生成图标 sprite
+ *
+ * 服务端专用：内含 lucide 全量 JSON 与 src/icons 的本地 SVG，客户端不得导入
+ */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import lucide from '@iconify-json/lucide/icons.json';
 
@@ -7,7 +11,7 @@ interface IconifyDataSet {
   aliases?: Record<string, { parent: string }>;
 }
 
-/** src/icons/*.svg 本地图标：文件名即图标名，本地命中优先于 iconify；单色靠 symbol 的 fill=currentColor 着色 */
+/** 本地图标目录：文件名即图标名，命中优先于 iconify；单色靠 symbol 的 fill=currentColor 上色 */
 const LOCAL_ICON_DIR = 'src/icons';
 let localIcons: Map<string, { viewBox: string; body: string }> | null = null;
 

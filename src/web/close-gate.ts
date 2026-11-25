@@ -1,4 +1,4 @@
-/** 可重置的延时闸门：进入区 cancel()、离开区 schedule()，到点执行一次 onClose */
+/** 可重置的延时闸门：进入区 cancel，离开区 schedule，到点执行一次 onClose */
 export class CloseGate {
   private timer: number | null = null;
   private readonly delayMs: number;

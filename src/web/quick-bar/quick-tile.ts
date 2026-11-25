@@ -1,13 +1,13 @@
-/** 磁贴完整结构（容器 > 链接）：SSG 与客户端共用，改结构只改这里 */
+/** 磁贴结构（容器 > 链接）：SSG 与客户端共用，改结构只动这里 */
 import { escapeHtml } from '../shared/html-escape';
 import { iconEl } from '../shared/icons';
 import type { QuickSite } from './quick-store';
 import { siteIconHtml } from '../shared/site-icon';
 
 interface QuickTileOpts {
-  /** 已固定：磁贴右上角显示纯指示图钉（不可点，操作走右键/长按菜单） */
+  /** 已固定：右上角一枚纯指示图钉，点击仍走链接，操作在右键/长按菜单 */
   pinned?: boolean;
-  /** SSG 默认集标记：首帧由 quick-bar 读出数据后缓存 */
+  /** SSG 默认集标记，首帧由 quick-bar 读出数据后缓存 */
   isDefault?: boolean;
 }
 
@@ -24,7 +24,7 @@ export function quickTileHtml(item: QuickSite, opts: QuickTileOpts = {}): string
     </div>`;
 }
 
-/** 行尾常驻的"添加快捷方式"格：与胶囊磁贴同高（36px），加号套 22px 盒与图标对齐 */
+/** 行尾常驻的「添加快捷方式」格：36px 与胶囊磁贴同高，22px 加号盒与图标对齐 */
 export function quickAddHtml(): string {
   return `
     <button type="button" data-quick-add class="add-tile" aria-label="添加快捷方式" title="添加快捷方式">

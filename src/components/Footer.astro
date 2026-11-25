@@ -43,7 +43,7 @@ const year = new Date().getFullYear();
 </footer>
 
 <script is:inline>
-  // 构建期年份作兜底，运行时对时避免跨年显示旧年份
+  // 构建期年份只是兜底，运行时对时，跨年不会显示旧年份
   document.querySelectorAll('[data-year]').forEach((el) => {
     el.textContent = String(new Date().getFullYear());
   });

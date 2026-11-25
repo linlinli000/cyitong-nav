@@ -1,4 +1,4 @@
-/** 搜索历史/引擎/类型的 localStorage 读写：nav-search 与历史面板共用键与读取口径 */
+/** 搜索历史、引擎、类型的读写；nav-search 与历史面板共用同一套键与读取口径 */
 import { ENGINES, type SearchScope } from '../config/search-engines';
 import { storageGetJson, storageSetJson } from './storage';
 
@@ -8,7 +8,7 @@ const historyKey = (s: SearchScope): string => `nav:history:${s}`;
 const engineKey = (s: SearchScope): string => `nav:engine:${s}`;
 const modeKey = (s: SearchScope, e: number): string => `nav:mode:${s}:${e}`;
 
-/** 读取口径：滤掉非字符串与纯空白条目，面板与下拉保持一致 */
+/** 滤掉非字符串与纯空白条目，面板与下拉据此保持一致 */
 export function readHistory(scope: SearchScope): string[] {
   const h = storageGetJson<string[]>(historyKey(scope), []);
   return Array.isArray(h)

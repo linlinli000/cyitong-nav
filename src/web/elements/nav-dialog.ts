@@ -1,4 +1,4 @@
-/** <nav-dialog>：文档级拦截 a[data-entries]/a[data-qr] 点击 → 入口/二维码弹窗 */
+/** <nav-dialog>：拦截卡片入口与二维码的点击，弹出对应对话框 */
 import { escapeHtml } from '../shared/html-escape';
 import type { Entry } from '../../content.config';
 import { iconEl } from '../shared/icons';
@@ -12,7 +12,7 @@ class NavDialog extends HTMLElement {
   private onDocClick = (e: MouseEvent): void => {
     const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-entries], a[data-qr]');
     if (!a) return;
-    // 修饰键放行浏览器默认，qr 卡桌面才有直开出口
+    // 修饰键放行浏览器默认行为；二维码卡在桌面端另有直开出口
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     this.openFromData(toCardDataFromDataset(a.dataset));
@@ -38,7 +38,7 @@ class NavDialog extends HTMLElement {
 
   connectedCallback(): void {
     this.innerHTML = `
-      <dialog class="m-auto w-[min(90vw,22rem)] rounded-(--r-xl) border border-line bg-float p-5 text-ink shadow-(--shadow-menu) backdrop:bg-black/40">
+      <dialog class="m-auto w-[min(90vw,22rem)] rounded-(--r-xl) border border-line bg-float p-5 text-ink shadow-(--shadow-menu) backdrop:bg-(--scrim)">
         <div class="flex items-center justify-between gap-4">
           <div class="flex min-w-0 items-center gap-2">
             <img data-role="icon" alt="" hidden class="h-6 w-6 shrink-0 rounded-(--r-sm) object-contain">
@@ -110,7 +110,7 @@ class NavDialog extends HTMLElement {
     body.appendChild(go);
     const img = document.createElement('img');
     img.alt = `${title} 二维码`;
-    // 二维码固定白底：暗色模式下扫码仍需黑白对比
+    // 二维码固定白底，暗色模式下也要保住黑白对比
     img.className = 'mx-auto h-64 w-64 rounded-(--r-lg) bg-white p-2';
     body.appendChild(img);
     if (note) {
@@ -119,13 +119,13 @@ class NavDialog extends HTMLElement {
       p.textContent = note;
       body.appendChild(p);
     }
-    // 先开盖再异步生成，qrcode 首载有延迟
+    // 先开盖再异步生成，qrcode 首次加载有延迟
     this.showModal();
     try {
       const { default: QRCode } = await import('qrcode');
       img.src = await QRCode.toDataURL(url, { width: 256, margin: 1, errorCorrectionLevel: 'M' });
     } catch {
-      // 等待期间可能已打开其他卡片，内容被替换后不回写
+      // 等待期间可能已开了别的卡片，内容被换掉就不回写
       if (img.isConnected) {
         body.innerHTML = '<p class="py-8 text-center text-sm text-muted">二维码生成失败</p>';
       }

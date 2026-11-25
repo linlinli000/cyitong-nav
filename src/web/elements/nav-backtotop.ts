@@ -1,6 +1,7 @@
-/** <nav-backtotop>：滚动超过阈值显示，点击平滑回顶 */
+/** <nav-backtotop>：滚过阈值显示，点击平滑回顶 */
 import { scrollBehavior } from '../motion';
 
+// 480px 约屏幕的三分之二，未读完一屏不值得回顶
 const SHOW_AFTER_PX = 480;
 
 class NavBackToTop extends HTMLElement {
@@ -11,7 +12,7 @@ class NavBackToTop extends HTMLElement {
     this.btn?.classList.toggle('opacity-0', !show);
     this.btn?.classList.toggle('pointer-events-none', !show);
     this.btn?.classList.toggle('translate-y-2', !show);
-    // 隐形时移出 Tab 序，防回车误触回顶
+    // 隐形时移出 Tab 序，防回车误触
     if (this.btn) this.btn.tabIndex = show ? 0 : -1;
   };
 

@@ -1,6 +1,7 @@
 /**
- * <nav-tools>：移动端工具箱抽屉。与侧栏同用普通 div + 遮罩，
- * 不用 <dialog>（其 ::backdrop 走 top layer，会盖住另一抽屉）。
+ * <nav-tools>：移动端工具箱抽屉
+ *
+ * 与侧栏同用普通 div 加遮罩，不用 <dialog>：其 ::backdrop 走 top layer，会盖住另一侧的抽屉
  */
 import { lockScroll, unlockScroll } from '../scroll-lock';
 import { announceOverlayOpen, isDialogEsc, onOverlayOpen } from '../overlay';
@@ -18,7 +19,7 @@ class NavTools extends HTMLElement {
     const btn = (e.target as Element).closest<HTMLElement>('[data-role="tools-open"]');
     if (!btn) return;
     this.opener = btn;
-    // 同一个按钮兼作关闭（此时图标已是 ×）
+    // 同一个按钮兼作关闭，此时图标已切成 ×
     if (this.isOpen()) this.requestClose();
     else this.open();
   };
@@ -47,10 +48,10 @@ class NavTools extends HTMLElement {
     this.opener?.focus({ preventScroll: true });
   };
 
-  /** 互斥让位订阅：其他浮层打开时立即收起，不等退出动画 */
+  /** 让位订阅：其他浮层打开时立即收起，不等退出动画 */
   private unyield: (() => void) | null = null;
 
-  /** 互斥场景立即关闭：不等退出动画，立刻让出层级 */
+  /** 让位场景立即关闭，马上让出层级 */
   private closeImmediately(): void {
     const panel = this.panel;
     if (!panel || panel.hidden) return;
@@ -85,12 +86,12 @@ class NavTools extends HTMLElement {
   private open(): void {
     const panel = this.panel;
     if (!panel || !panel.hidden) return;
-    // 先广播，让已打开的左侧侧栏 / 历史面板收起
+    // 先广播，让已开的侧栏与历史面板收起
     announceOverlayOpen('tools');
     panel.classList.remove('closing');
     panel.hidden = false;
     if (this.backdrop) this.backdrop.hidden = false;
-    // 焦点落面板自身（tabindex="-1"），避免首条目焦点环
+    // 焦点落在面板自身（tabindex="-1"），避免首个条目出现焦点环
     panel.focus({ preventScroll: true });
     this.syncExpanded(true);
     lockScroll();
@@ -102,12 +103,12 @@ class NavTools extends HTMLElement {
     });
   }
 
-  /** 加 .closing 播完退出动画，animationend 再真正隐藏 */
+  /** 加 .closing 播完退出动画，animationend 时再真正隐藏 */
   private requestClose(): void {
     const panel = this.panel;
     if (!panel || panel.hidden || panel.classList.contains('closing')) return;
     panel.classList.add('closing');
-    // 立即隐藏自定义遮罩（不等动画），避免遮罩盖住正在打开的另一抽屉
+    // 遮罩立即隐藏，不等动画，免得盖住正在打开的另一抽屉
     if (this.backdrop) this.backdrop.hidden = true;
   }
 }

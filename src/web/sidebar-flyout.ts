@@ -1,8 +1,10 @@
-/** 侧栏收起态的浮出容器：子链接面板与底部链接迷你提示共用 */
+/** 侧栏收起态的浮出容器：子分类面板与底部链接提示共用 */
 import { CloseGate } from './close-gate';
+import { onOverlayOpen } from './overlay';
 import { placeRight } from './place';
 
 const FLYOUT_PAD = 8;
+// 150ms 关闸，够指针从触发器斜穿到浮层
 const CLOSE_DELAY_MS = 150;
 
 /** 浮层锚点：分类组或底部链接 */
@@ -15,13 +17,14 @@ export class SidebarFlyout {
   private trigger: HTMLElement | null = null;
   private gate = new CloseGate(CLOSE_DELAY_MS, () => this.close(false));
   private suppressFocusOpen = false;
+  private unyield: (() => void) | null = null;
 
   constructor(
     private readonly host: HTMLElement,
     private readonly canOpen: () => boolean,
   ) {}
 
-  // ── 生命周期 ──
+  // MARK: - 生命周期
 
   mount(): void {
     if (this.el) return;
@@ -38,10 +41,14 @@ export class SidebarFlyout {
 
     document.addEventListener('scroll', this.onDocScroll, true);
     document.addEventListener('click', this.onDocClickCapture, true);
+    // 其他浮层打开时让位：浮层是 fixed，不跟着抽屉与弹窗收起就会压在上面
+    this.unyield = onOverlayOpen('sidebar-flyout', () => this.close(false));
   }
 
   destroy(): void {
     this.gate.cancel();
+    this.unyield?.();
+    this.unyield = null;
     document.removeEventListener('scroll', this.onDocScroll, true);
     document.removeEventListener('click', this.onDocClickCapture, true);
     this.el?.remove();
@@ -53,7 +60,7 @@ export class SidebarFlyout {
     return !!this.el?.classList.contains('open');
   }
 
-  // ── 宿主委托的事件 ──
+  // MARK: - 宿主委托的事件
 
   onPointerOver = (e: PointerEvent): void => {
     if (!this.canOpen()) return;
@@ -99,7 +106,7 @@ export class SidebarFlyout {
     if ((e.target as Element).closest('.footer-link')) this.close(false);
   };
 
-  // ── 浮层自身的事件 ──
+  // MARK: - 浮层自身的事件
 
   private onSelfEnter = (): void => this.gate.cancel();
   private onSelfLeave = (): void => this.gate.schedule();
@@ -143,12 +150,12 @@ export class SidebarFlyout {
     if (!this.el?.contains(t) && !t.closest('.sidebar-cat-toggle')) this.close(false);
   };
 
-  // ── 打开/关闭 ──
+  // MARK: - 打开与关闭
 
   private openFor(target: Element, moveFocus: boolean): void {
     const group = target.closest<HTMLElement>('.sidebar-group');
     if (group) {
-      // 回锚须撤销 pointerout 排期的关闭闸门
+      // 回到原锚点要撤销 pointerout 排下的关闭闸门
       if (this.shownFor(group)) this.gate.cancel();
       else this.openGroup(group, moveFocus);
       return;
@@ -159,7 +166,7 @@ export class SidebarFlyout {
     else this.openTip(link);
   }
 
-  /** 组内指针移动会反复触发 pointerover，避免重复重建浮层 DOM */
+  /** 组内指针移动会反复触发 pointerover，比对触发器避免重复重建浮层 DOM */
   private shownFor(item: HTMLElement): boolean {
     if (!this.isOpen()) return false;
     const trigger = item.classList.contains('sidebar-group')
@@ -209,7 +216,7 @@ export class SidebarFlyout {
     if (returnFocus) this.moveFocusTo(this.trigger);
   }
 
-  /** focus() 会触发 focusin 重开浮层，移焦点时临时挂起 */
+  /** focus() 会触发 focusin 重开浮层，移焦期间临时挂起 */
   private moveFocusTo(target: HTMLElement | null): void {
     this.suppressFocusOpen = true;
     target?.focus();

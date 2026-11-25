@@ -1,4 +1,4 @@
-/** 站内搜索：归一化分词 + 多字段加权 + 首字母宽容匹配 + 语义 tiebreak + bigram-Dice 模糊回退 */
+/** 站内搜索：分词、字段加权、首字母宽容匹配，拼音与 bigram 兜底 */
 
 import type { Link } from '../../content.config';
 
@@ -10,8 +10,10 @@ export interface SiteRecord extends Omit<Link, 'desc'> {
   icon: string;
 }
 
+/** 字段权重。标题远高于其余字段；URL 只在三个字以上的词参与，避开域名噪声 */
 const FIELD = { title: 100, cat: 33, sub: 47, pinyin: 30, desc: 24, url: 18 } as const;
 
+// 全角字母与全角空格，输入法状态下常见
 const FULLWIDTH = /[！-～]/g;
 const SPACES = /[　 ]/g;
 
@@ -25,6 +27,7 @@ function norm(s: string): string {
   return toHalf(s).toLowerCase();
 }
 
+/** 二元组 Dice 系数，用于标题与拼音的模糊兜底 */
 function bigramDice(a: string, b: string): number {
   if (a.length < 2 || b.length < 2) return 0;
   const grams = new Map<string, number>();
@@ -44,6 +47,7 @@ function bigramDice(a: string, b: string): number {
   return (2 * overlap) / Math.max(1, a.length - 1 + b.length - 1);
 }
 
+/** 子序列匹配：首字母之间允许夹字，xgw 能命中 xuegongwang */
 function isSubseq(s: string, q: string): boolean {
   let i = 0;
   for (const ch of s) {
@@ -53,6 +57,7 @@ function isSubseq(s: string, q: string): boolean {
   return i === q.length;
 }
 
+/** 单个词的命中分；0 表示这条记录出局 */
 function tokenScore(rec: SiteRecord, tok: string): number {
   const t = tok;
   const title = norm(rec.title);
@@ -75,12 +80,14 @@ function tokenScore(rec: SiteRecord, tok: string): number {
   if (t.length >= 3) {
     if (norm(rec.url).includes(t)) return FIELD.url;
     const dice = Math.max(bigramDice(title, t), bigramDice(norm(rec.pinyin), t));
+    // 0.35 以下多为同域噪声，0.35 起算疑似拼写变体
     if (dice >= 0.35) return Math.round(FIELD.title * 0.28 * dice);
   }
 
   return 0;
 }
 
+/** 命中的字段数，作为同分时的次序 */
 function extraHits(rec: SiteRecord, tok: string): number {
   const t = tok;
   let n = 0;
@@ -94,10 +101,12 @@ function extraHits(rec: SiteRecord, tok: string): number {
   return n;
 }
 
+/** 按空白与中英文标点切词 */
 export function queryTokens(query: string): string[] {
   return norm(query).split(/[\s,，、;；。]+/).filter(Boolean);
 }
 
+/** 全部词都要命中才算候选；排序依次看总分、命中字段数、拼音 */
 export function searchSites(records: SiteRecord[], query: string, limit = 30): SiteRecord[] {
   const tokens = queryTokens(query);
   if (tokens.length === 0) return [];

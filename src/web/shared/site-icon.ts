@@ -1,15 +1,15 @@
-/** 站点图标 img（SSG 与客户端共用） */
+/** 站点图标 img，SSG 与客户端共用 */
 import { escapeHtml } from './html-escape';
 
-/** 图标缺失时色块显示的字，空标题给中性点号 */
+/** 图标缺失时色块上显示的字；空标题给中点 */
 function firstLetter(title: string): string {
   return title.trim().charAt(0) || '·';
 }
 
 export interface SiteIconOpts {
-  /** 装饰性图标传空串，默认用标题 */
+  /** 装饰性图标传空串，缺省用标题 */
   alt?: string;
-  /** 固定宽高 px；动态插入、靠样式定尺寸的可不传 */
+  /** 固定宽高（px）；动态插入、由样式定尺寸的不传 */
   size?: number;
 }
 

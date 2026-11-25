@@ -46,6 +46,7 @@ const { headings, totalLinks, categoryCount, lastUpdated } = Astro.props;
     for (const a of links) a.classList.toggle('active', a.getAttribute('href') === `#${id}`);
   };
 
+  // 120 = 顶栏高度加余量，标题滚过这里才算进入
   const OFFSET = 120;
   let ticking = false;
   const update = () => {

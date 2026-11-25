@@ -1,4 +1,5 @@
 ---
+/** 文档骨架：head 元信息、首屏主题引导、图标 sprite 与弹窗宿主 */
 import '../styles/global.css';
 import { RUNTIME_ICON_NAMES, STATIC_ICON_NAMES } from '../web/shared/icons';
 import { buildIconSprite } from '../lib/icon-sprite';
@@ -11,10 +12,10 @@ const iconSymbols = buildIconSprite([...RUNTIME_ICON_NAMES, ...STATIC_ICON_NAMES
 interface Props {
   title?: string;
   description?: string;
-  /** robots 指令；含 noindex（如 404）时省略 canonical / og / JSON-LD，避免错误页冒充首页 */
+  /** robots 指令。含 noindex 时省略 canonical、og 与 JSON-LD，免得错误页冒充首页 */
   robots?: string;
   searchIndex?: SiteRecord[];
-  /** 是否首页；决定 body 的 page-home / page-inner，用于内容页顶栏融入背景 + 桌面隐藏侧栏 */
+  /** 是否首页。决定 body 的 page-home / page-inner：内容页顶栏融入背景，桌面端不显示侧栏 */
   isHome?: boolean;
 }
 
@@ -100,6 +101,7 @@ const webSiteSchema = {
     )}
 
     <script is:inline>
+      // 首屏前定主题：先读用户选择，没有则跟随系统；系统切换只在用户未手动选过时跟随
       (function () {
         var stored = null;
         try { stored = localStorage.getItem('theme'); } catch {}
@@ -119,7 +121,7 @@ const webSiteSchema = {
   </head>
   <body id="top" class={isHome ? 'page-home' : 'page-inner'}>
     <script is:inline>
-      // 滚过阈值加深顶栏阴影；并维护 body.is-scrolling（滚动中滑走右下悬浮球，停手滑回）
+      // 滚过 8px 加深顶栏阴影；滚动中滑走右下悬浮球，停手 260ms 滑回
       (function () {
         var ticking = false;
         var idleTimer = null;

@@ -1,4 +1,5 @@
 ---
+/** 首屏：时钟、站内搜索、快捷磁贴条 */
 import { Icon } from 'astro-icon/components';
 import { placeholderFor } from '../config/search-engines';
 import type { SiteRecord } from '../web/shared/search-utils';
@@ -10,7 +11,7 @@ interface Props {
 
 const { searchIndex } = Astro.props;
 
-// 常用磁贴默认集（quick-bar 与最近使用合并去重）；引用缺失构建期 fail-fast
+// 默认磁贴；quick-bar 会与最近使用合并去重。引用不存在的链接在构建期报错
 const QUICK_PICKS: Array<[string, string]> = [
   ['campus', 'jwxt'],
   ['campus', 'xgw'],
@@ -32,7 +33,7 @@ const defaultPlaceholder = placeholderFor('search', 0);
 ---
 
 <section class="hero">
-  <!-- 首屏 hero：SSR 先出等宽占位，保证 LCP 候选在第一帧就有内容；真实时间由 nav-hero 每秒校准 -->
+  <!-- SSR 先出等宽占位，保证 LCP 候选第一帧就有内容；真实时间由 nav-hero 每秒校准 -->
   <div class="hero-lead">
     <div class="hero-lead-row">
       <time id="hero-clock" class="tabular-nums">--:--</time>
@@ -44,7 +45,7 @@ const defaultPlaceholder = placeholderFor('search', 0);
   <nav-search class="hero-search">
     <div class="relative w-full">
       <div class="search-field flex items-center">
-        <!-- 上下文芯片：范围+引擎+类型 合一 -->
+        <!-- 上下文芯片：范围、引擎、类型合一 -->
         <div class="relative shrink-0" data-role="ctx">
           <button
             type="button"
@@ -99,7 +100,7 @@ const defaultPlaceholder = placeholderFor('search', 0);
 
   <div class="hero-spacer" aria-hidden="true"></div>
 
-  <!-- 胶囊快捷条：SSG 默认集 + 常驻添加格；客户端由 quick-bar 三层合并重建 -->
+  <!-- 胶囊快捷条：默认集加常驻添加格，客户端由 quick-bar 三层合并重建 -->
   <div class="hero-quick">
     <div id="quick-bar" data-fade-x>
       <div id="quick-tiles">

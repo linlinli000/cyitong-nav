@@ -1,13 +1,21 @@
-/** 浮层公共契约：互斥广播与 Esc 归属（modal dialog 的 Esc 由浏览器消费，非模态不得连带关闭） */
+/**
+ * 浮层互斥与 Esc 归属
+ *
+ * modal dialog 的 Esc 由浏览器消费，非模态浮层不随之关闭
+ */
 
 const OPEN_EVENT = 'nav-overlay-open';
 
-/** 打开任何浮层前广播：其余已开浮层让位（抽屉互斥、历史面板让位、modal 盖抽屉） */
+/** 打开浮层前广播：已开的其他浮层据此让位 */
 export function announceOverlayOpen(name: string): void {
   document.dispatchEvent(new CustomEvent(OPEN_EVENT, { detail: name }));
 }
 
-/** 订阅互斥广播；detail 非自身时调用 yieldClose。返回退订函数 */
+/**
+ * 订阅互斥广播，来源不是 name 时调用 yieldClose
+ *
+ * 返回退订函数
+ */
 export function onOverlayOpen(name: string, yieldClose: () => void): () => void {
   const fn = (e: Event): void => {
     if ((e as CustomEvent<string>).detail !== name) yieldClose();
@@ -16,6 +24,7 @@ export function onOverlayOpen(name: string, yieldClose: () => void): () => void 
   return () => document.removeEventListener(OPEN_EVENT, fn);
 }
 
+/** 焦点落在打开的 modal dialog 内：Esc 归该 dialog */
 export function isDialogEsc(e: KeyboardEvent): boolean {
   return !!(e.target as Element).closest?.('dialog[open]');
 }

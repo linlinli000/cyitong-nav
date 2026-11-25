@@ -1,15 +1,17 @@
-/** <nav-cat-tabs>：子分类 tab 过滤 + 卡片分页展开 */
+/** <nav-cat-tabs>：子分类 tab 过滤与卡片分页展开 */
 import { BREAKPOINT_LG } from '../shared/breakpoints';
 import { scrollBehavior } from '../motion';
 import { watchScrollFade } from '../scroll-fade';
 
+// 首屏折叠高度：桌面 4 行、移动 5 行，与分类卡在首屏露出的分量对应
 const ROWS_DESKTOP = 4;
 const ROWS_MOBILE = 5;
+// 展开后把新增首卡停到视口 65% 处，视线落在下面的内容上
 const REVEAL_LANDING_RATIO = 0.65;
 
 export class NavCatTabs extends HTMLElement {
   private filter = '';
-  /** 1 = 首屏折叠量；逐页 +1 防整块撑开 */
+  /** 1 为首屏页数；逐页 +1，避免一次把整块撑开 */
   private page = 1;
   private maxCards = Infinity;
   private moreBtn: HTMLButtonElement | null = null;
@@ -54,8 +56,8 @@ export class NavCatTabs extends HTMLElement {
   };
 
   /**
-   * 展开后把新增首卡滚到视口 65% 处；滚动量封顶到卡片头部贴住顶栏，
-   * 否则标题和「更多」会被推出屏幕。
+   * 展开后把新增首卡送到视口 65% 处，滚动量封顶到卡片头部贴住顶栏，
+   * 否则标题与「更多」会被推出屏幕
    */
   private scrollToRevealed(): void {
     const first = this.cards()[this.maxCards];
@@ -67,14 +69,14 @@ export class NavCatTabs extends HTMLElement {
     const block = this.closest<HTMLElement>('[data-cat-block]');
     const navH =
       parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 80;
-    // 卡片头部距视口顶还有多少余量可滚；<=0 说明头部已在顶栏之上，不许再滚
+    // 卡片头部距视口顶还剩多少可滚；≤0 说明头部已在顶栏之上，不能再滚
     const headroom = block ? Math.round(block.getBoundingClientRect().top - navH) : 0;
     const delta = Math.min(Math.round(top - landing), Math.max(0, headroom));
     if (delta <= 0) return;
     window.scrollTo({ top: window.scrollY + delta, behavior: scrollBehavior() });
   }
 
-  /** 高度补间防瞬时撑开/抽走；减少动态效果直落 */
+  /** 高度补间，避免瞬时撑开或抽走；减少动态效果时直落 */
   private animateGrid(mutate: () => void): void {
     const grid = this.grid();
     if (!grid || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -204,19 +206,19 @@ export class NavCatTabs extends HTMLElement {
     if (this.moreBtn) {
       this.moreBtn.hidden = !hasOverflow;
       if (this.moreLine) this.moreLine.hidden = !hasOverflow;
-      // 隐藏时也复位，免残留展开态
+      // 隐藏时也复位，免得留下展开态
       this.moreBtn.classList.toggle('expanded', expanded);
       this.moreBtn.setAttribute('aria-expanded', String(expanded));
       const label = this.moreBtn.querySelector('.cat-more-label');
       if (label) label.textContent = expanded ? '收起' : '更多';
     }
     if (this.foot) {
-      // 底栏只给一次「更多」装不下的长堆，免同屏双「收起」
+      // 底栏只给超过两屏的长堆，免同屏出现两个「收起」
       const footed = expanded && total > this.maxCards * 2;
       this.foot.hidden = !footed;
       const left = total - visible;
       if (this.loadBtn) {
-        // 末批焦点交接「收起」；先记再隐藏：hidden 同步把焦点打回 body
+        // 末批把焦点交给「收起」；先记再隐藏，因为 hidden 会同步把焦点打回 body
         const wasLoadFocused = document.activeElement === this.loadBtn;
         this.loadBtn.hidden = !footed || left <= 0;
         if (this.remaining) this.remaining.textContent = String(left);

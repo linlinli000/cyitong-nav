@@ -1,6 +1,6 @@
 import { versionedIcon } from '../web/shared/icon-path';
 
-/** 顶栏快捷下拉（翻译 / 网盘 / 邮箱）的数据 */
+/** 顶栏快捷下拉的数据：翻译、网盘、邮箱三组 */
 const RAW_TOOLS = [
   {
     id: 'translate',

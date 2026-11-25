@@ -1,4 +1,9 @@
-/** <nav-quick-add>：添加/编辑快捷方式对话框；图标解析 上传 > 沿用原图（编辑未换址）> 站内收录（同 host 复用） > favicon.im 抓取 > 首字母兜底 */
+/**
+ * <nav-quick-add>：添加与编辑快捷方式的对话框
+ *
+ * 图标解析顺序：上传 > 沿用原图（编辑未换址）> 站内同 host 收录 > favicon.im > 首字母兜底
+ * 对话框不在首屏，按红线 1 的例外在客户端拼 DOM
+ */
 import { iconEl } from '../shared/icons';
 import { announceOverlayOpen } from '../overlay';
 import { lockScroll, unlockScroll } from '../scroll-lock';
@@ -16,10 +21,11 @@ import {
 import type { SiteRecord } from '../shared/search-utils';
 import { siteIconHtml } from '../shared/site-icon';
 
+// 96px 覆盖 2 倍屏的 48px 图位，再大只会撑爆 localStorage
 const MAX_ICON_PX = 96;
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 
-/** 位图压成 96px 正方形 PNG dataURL（contain 居中，透明底）；createImageBitmap 不支持 SVG，原样转 dataURL */
+/** 位图压成 96px 透明底 PNG dataURL，contain 居中；createImageBitmap 不认 SVG，原样转 dataURL */
 async function fileToIcon(file: File): Promise<string> {
   if (!file.type.startsWith('image/')) throw new Error('unsupported type');
   if (file.size > MAX_FILE_BYTES) throw new Error('too large');
@@ -61,7 +67,7 @@ class NavQuickAdd extends HTMLElement {
 
   connectedCallback(): void {
     this.innerHTML = `
-      <dialog class="m-auto w-[min(90vw,24rem)] rounded-(--r-xl) border border-line bg-float p-5 text-ink shadow-(--shadow-menu) backdrop:bg-black/40">
+      <dialog class="m-auto w-[min(90vw,24rem)] rounded-(--r-xl) border border-line bg-float p-5 text-ink shadow-(--shadow-menu) backdrop:bg-(--scrim)">
         <div class="flex items-center justify-between gap-4">
           <h3 data-role="heading" class="text-base">添加快捷方式</h3>
           <button type="button" data-role="close" class="shrink-0 text-muted transition-colors hover:text-ink" aria-label="关闭">
@@ -100,7 +106,7 @@ class NavQuickAdd extends HTMLElement {
     });
     this.dlg?.addEventListener('close', () => {
       unlockScroll();
-      // 添加成功会同步重建磁贴行，opener 已脱离时改焦当前添加格
+      // 添加成功会同步重建磁贴行，opener 已脱离文档时改焦当前添加格
       const target = this.opener?.isConnected
         ? this.opener
         : document.querySelector<HTMLElement>('[data-quick-add]');
@@ -182,7 +188,7 @@ class NavQuickAdd extends HTMLElement {
       : '';
   }
 
-  /** 站内收录匹配按去 www 的 host 相等；未命中走 favicon.im 抓取 */
+  /** 站内收录按去掉 www 的 host 相等匹配，未命中再走 favicon.im */
   private iconFor(rawUrl: string): string {
     if (this.uploadedIcon) return this.uploadedIcon;
     const url = normalizeUrl(rawUrl);
@@ -233,7 +239,7 @@ class NavQuickAdd extends HTMLElement {
       hidden.add(editing.url);
       hiddenChanged = true;
     }
-    // 固定即解除"已移除"（同 togglePin 口径），否则取消固定后磁贴彻底消失
+    // 固定即解除「已移除」，口径同 togglePin；否则取消固定后磁贴会彻底消失
     if (hidden.delete(url)) hiddenChanged = true;
     if (hiddenChanged) saveHidden(hidden);
     document.dispatchEvent(new CustomEvent(QUICK_STORE_CHANGED_EVENT));

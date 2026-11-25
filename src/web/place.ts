@@ -1,9 +1,9 @@
-/** 浮层贴边定位：夹进视口 + 放不下翻转 */
+/** 浮层定位：夹进视口，放不下翻面 */
 export function clamp(v: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, v));
 }
 
-/** 锚点下方居中放置，放不下翻到上方 */
+/** 锚点下方居中；下方不够且上方够则翻到上方，两侧都不够时取空间大的一侧 */
 export function placeBelow(
   anchor: DOMRect,
   width: number,
@@ -30,7 +30,7 @@ export function placeBelow(
   return { left, top, side };
 }
 
-/** 锚点右侧贴边放置（侧栏收起态浮出）：垂直顶对齐或居中，不做上下翻转 */
+/** 锚点右侧贴边（侧栏收起态的浮出）：垂直顶对齐或居中，不做上下翻转 */
 export function placeRight(
   anchor: DOMRect,
   width: number,

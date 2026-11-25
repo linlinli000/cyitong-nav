@@ -1,4 +1,8 @@
-/** sites 集合 schema 与构建期校验：图标存在性、分类内 id 重复、qr 与多入口互斥 */
+/**
+ * sites 集合的 schema 与构建期校验
+ *
+ * 校验图标存在、分类内 id 不重复、qr 与多入口互斥
+ */
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
@@ -11,7 +15,7 @@ const absoluteUrl = z.string().refine((s) => /^[a-z][a-z0-9+.-]*:\/\//i.test(s),
   message: 'url 必须是带 scheme 的绝对地址（如 https:// 或 alipays://）',
 });
 
-/** 入口条目：label 必填，无默认值 */
+/** 入口条目：label 必填，无缺省值 */
 const entrySchema = z.object({
   label: z.string().min(1),
   url: absoluteUrl,
@@ -39,7 +43,7 @@ export type Link = Omit<z.infer<typeof linkBaseSchema>, 'url'> & {
   entries?: Entry[];
 };
 
-/** 单条直接跳转，列表弹窗选入口；url 收窄成字符串 */
+/** 单条直接跳转，多条弹窗选入口；url 收窄成字符串 */
 const linkSchema = linkBaseSchema.transform((link): Link => {
   if (!Array.isArray(link.url)) return { ...link, url: link.url };
   const entries = link.url;
