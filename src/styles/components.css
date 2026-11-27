@@ -209,38 +209,61 @@ header [data-ghost]:hover {
   display: none;
   position: fixed;
   z-index: var(--z-flyout);
-  min-width: 12rem;
-  max-width: 14rem;
-  padding: 0.4rem;
+  min-width: 180px;
+  max-width: 220px;
+  padding: 6px;
   border-radius: var(--r-lg);
   background: var(--color-float);
   -webkit-backdrop-filter: var(--glass-blur);
   backdrop-filter: var(--glass-blur);
   box-shadow: var(--shadow-menu);
 }
+@keyframes flyout-in {
+  from {
+    opacity: 0;
+    transform: translateX(-4px);
+  }
+}
+
 .sidebar-flyout-title {
-  padding: 0.15rem 0.6rem 0.4rem;
-  font-size: var(--text-dense);
-  font-weight: 600;
-  color: var(--color-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px 9px;
+  border-bottom: 1px solid var(--color-divider);
+  font-size: var(--text-body);
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--color-ink);
 }
 .sidebar-flyout .sidebar-sub {
   max-height: none;
   opacity: 1;
   overflow: visible;
+  padding-top: 5px;
+}
+
+.sidebar-flyout .sub-link {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: var(--r-sm);
+  font-size: var(--text-dense);
 }
 /* 侧栏收起态下底部链接的迷你提示 */
 .sidebar-flyout.sidebar-tip {
   min-width: 0;
   max-width: none;
-  padding: 0.5rem 0.8rem;
+  padding: 6px 10px;
   border-radius: var(--r-md);
 }
 .sidebar-tip-text {
   font-size: var(--text-dense);
-  font-weight: 600;
+  font-weight: 400;
   white-space: nowrap;
-  color: var(--color-subtle);
+  color: var(--color-ink);
 }
 
 /* 子分类 tab，做成分段控件 */

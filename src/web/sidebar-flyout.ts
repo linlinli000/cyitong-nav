@@ -8,8 +8,10 @@ const FLYOUT_PAD = 8;
 const CLOSE_DELAY_MS = 150;
 
 /** 浮层锚点：分类组或底部链接 */
-function anchorOf(target: Element): HTMLElement | null {
-  return target.closest<HTMLElement>('.sidebar-group, .footer-link');
+function anchorOf(target: EventTarget | null): HTMLElement | null {
+  return target instanceof Element
+    ? target.closest<HTMLElement>('.sidebar-group, .footer-link')
+    : null;
 }
 
 export class SidebarFlyout {
@@ -18,6 +20,7 @@ export class SidebarFlyout {
   private gate = new CloseGate(CLOSE_DELAY_MS, () => this.close(false));
   private suppressFocusOpen = false;
   private unyield: (() => void) | null = null;
+  private pendingOpen: { item: HTMLElement; moveFocus: boolean } | null = null;
 
   constructor(
     private readonly host: HTMLElement,
@@ -39,6 +42,7 @@ export class SidebarFlyout {
     this.host.append(el);
     this.el = el;
 
+    this.host.addEventListener('transitionend', this.onRailSettle);
     document.addEventListener('scroll', this.onDocScroll, true);
     document.addEventListener('click', this.onDocClickCapture, true);
     // 其他浮层打开时让位：浮层是 fixed，不跟着抽屉与弹窗收起就会压在上面
@@ -47,8 +51,10 @@ export class SidebarFlyout {
 
   destroy(): void {
     this.gate.cancel();
+    this.pendingOpen = null;
     this.unyield?.();
     this.unyield = null;
+    this.host.removeEventListener('transitionend', this.onRailSettle);
     document.removeEventListener('scroll', this.onDocScroll, true);
     document.removeEventListener('click', this.onDocClickCapture, true);
     this.el?.remove();
@@ -64,11 +70,15 @@ export class SidebarFlyout {
 
   onPointerOver = (e: PointerEvent): void => {
     if (!this.canOpen()) return;
-    this.openFor(e.target as Element, false);
+    const item = anchorOf(e.target);
+    if (!item) return;
+    // 图标互换会补发 pointerover，锚点未变不算重新进入
+    if (anchorOf(e.relatedTarget) === item) return;
+    this.openFor(item, false);
   };
 
   onPointerOut = (e: PointerEvent): void => {
-    const item = anchorOf(e.target as Element);
+    const item = anchorOf(e.target);
     if (!item) return;
     const rel = e.relatedTarget as Node | null;
     if (rel && (item.contains(rel) || this.el?.contains(rel))) return;
@@ -77,11 +87,12 @@ export class SidebarFlyout {
 
   onFocusIn = (e: FocusEvent): void => {
     if (!this.canOpen() || this.suppressFocusOpen) return;
-    this.openFor(e.target as Element, false);
+    const item = anchorOf(e.target);
+    if (item) this.openFor(item, false);
   };
 
   onFocusOut = (e: FocusEvent): void => {
-    const item = anchorOf(e.target as Element);
+    const item = anchorOf(e.target);
     if (!item) return;
     const rel = e.relatedTarget as Node | null;
     if (!rel || (!item.contains(rel) && !this.el?.contains(rel))) this.close(false);
@@ -152,19 +163,41 @@ export class SidebarFlyout {
 
   // MARK: - 打开与关闭
 
-  private openFor(target: Element, moveFocus: boolean): void {
-    const group = target.closest<HTMLElement>('.sidebar-group');
-    if (group) {
-      // 回到原锚点要撤销 pointerout 排下的关闭闸门
-      if (this.shownFor(group)) this.gate.cancel();
-      else this.openGroup(group, moveFocus);
+  private openFor(item: HTMLElement, moveFocus: boolean): void {
+    this.gate.cancel();
+    // 过渡中量到的是中间宽度
+    if (this.railBusy()) {
+      this.pendingOpen = { item, moveFocus };
       return;
     }
-    const link = target.closest<HTMLElement>('.footer-link');
-    if (!link) return;
-    if (this.shownFor(link)) this.gate.cancel();
-    else this.openTip(link);
+    this.openNow(item, moveFocus);
   }
+
+  /** 跳过过渡判定，立即打开 */
+  private openNow(item: HTMLElement, moveFocus: boolean): void {
+    this.pendingOpen = null;
+    if (this.shownFor(item)) return;
+    if (item.classList.contains('sidebar-group')) this.openGroup(item, moveFocus);
+    else this.openTip(item);
+  }
+
+  /** 折展过渡是否在跑 */
+  private railBusy(): boolean {
+    return this.host
+      .getAnimations()
+      .some((a) => (a as Partial<CSSTransition>).transitionProperty === 'flex-basis');
+  }
+
+  /** 过渡收尾，补开被推迟的浮层 */
+  private onRailSettle = (e: TransitionEvent): void => {
+    if (e.target !== this.host || e.propertyName !== 'flex-basis') return;
+    const pending = this.pendingOpen;
+    this.pendingOpen = null;
+    if (!pending || !this.canOpen()) return;
+    const stillThere =
+      pending.item.matches(':hover') || pending.item.contains(document.activeElement);
+    if (stillThere) this.openNow(pending.item, pending.moveFocus);
+  };
 
   /** 组内指针移动会反复触发 pointerover，比对触发器避免重复重建浮层 DOM */
   private shownFor(item: HTMLElement): boolean {
@@ -184,7 +217,13 @@ export class SidebarFlyout {
 
     const title = document.createElement('div');
     title.className = 'sidebar-flyout-title';
-    title.textContent = group.querySelector('.sidebar-cat-name')?.textContent ?? '';
+    const name = document.createElement('span');
+    name.textContent = group.querySelector('.sidebar-cat-name')?.textContent ?? '';
+    const count = document.createElement('span');
+    count.className = 'count-badge';
+    count.setAttribute('aria-hidden', 'true');
+    count.textContent = String(sub.querySelectorAll('a.sub-link').length);
+    title.append(name, count);
 
     this.el.classList.remove('sidebar-tip');
     this.el.replaceChildren(title, sub.cloneNode(true));

@@ -24,6 +24,7 @@
 }
 .sidebar-flyout.open {
   display: block;
+  animation: flyout-in var(--dur-fast) var(--ease-pop);
 }
 .cat-more.expanded .cat-more-chevron {
   transform: rotate(180deg);
