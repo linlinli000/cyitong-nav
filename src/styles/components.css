@@ -1467,12 +1467,12 @@ nav-quick-add dialog {
   transform: translateY(0) rotate(-45deg);
 }
 
-/* 工具箱按钮在四宫格与 × 之间切换，一个转出去、一个转进来 */
-.tools-btn {
+/* 面板开关按钮在常态图标与 × 之间切换，一个转出去、一个转进来 */
+.swap-btn {
   position: relative;
 }
 
-.tools-btn .tools-icon {
+.swap-icon {
   position: absolute;
   inset: 0;
   display: grid;
@@ -1482,17 +1482,17 @@ nav-quick-add dialog {
     transform var(--dur-morph) var(--ease-pop);
 }
 
-.tools-btn .tools-icon--close {
+.swap-icon--close {
   opacity: 0;
   transform: rotate(-90deg) scale(0.7);
 }
 
-.tools-btn[aria-expanded="true"] .tools-icon--grid {
+.swap-btn[aria-expanded="true"] .swap-icon--main {
   opacity: 0;
   transform: rotate(90deg) scale(0.7);
 }
 
-.tools-btn[aria-expanded="true"] .tools-icon--close {
+.swap-btn[aria-expanded="true"] .swap-icon--close {
   opacity: 1;
   transform: none;
 }
@@ -1553,7 +1553,7 @@ nav-quick-add dialog {
   position: fixed;
   top: calc(var(--nav-h) - 2px);
   right: var(--gutter);
-  z-index: var(--z-topmost);
+  z-index: var(--z-menu);
   width: min(360px, calc(100vw - var(--gutter) * 2));
   max-height: min(62vh, 520px);
   overflow-y: auto;

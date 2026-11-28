@@ -1,6 +1,6 @@
 /** 顶栏快捷下拉，增强 [data-menu] */
 import { CloseGate } from './close-gate';
-import { announceOverlayOpen, onOverlayOpen } from './overlay';
+import { onOverlayOpen } from './overlay';
 
 const PANEL_ATTR = 'data-menu-panel';
 const BTN_ATTR = 'data-menu-btn';
@@ -28,7 +28,6 @@ function openRoot(root: HTMLElement): void {
   roots.forEach(closeRoot);
   root.querySelector<HTMLElement>(`[${PANEL_ATTR}]`)?.classList.add('open');
   root.querySelector<HTMLElement>(`[${BTN_ATTR}]`)?.setAttribute('aria-expanded', 'true');
-  announceOverlayOpen('dropdown');
 }
 
 function closeRoot(root: HTMLElement): void {

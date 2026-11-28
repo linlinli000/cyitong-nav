@@ -86,7 +86,6 @@
   --z-rail: 99;
   --z-flyout: 105;
   --z-topbar: 109;
-  --z-topmost: 110;
   --glass-bg: rgba(245, 245, 245, 0.75);
   --glass-blur: saturate(2) blur(15px);
   --glass-shadow: 0 5px 15px -5px rgba(0, 0, 0, 0.1);

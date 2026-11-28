@@ -118,9 +118,14 @@ const QUICK = TOOLS;
           title="搜索历史"
           aria-haspopup="dialog"
           aria-expanded="false"
-          class="topbar-icon"
+          class="topbar-icon swap-btn"
         >
-          <Icon name="lucide:history" aria-hidden="true" />
+          <span class="swap-icon swap-icon--main" aria-hidden="true">
+            <Icon name="lucide:history" />
+          </span>
+          <span class="swap-icon swap-icon--close" aria-hidden="true">
+            <Icon name="lucide:x" />
+          </span>
         </button>
         <a
           href="https://wiki.cyitong.top"
@@ -148,12 +153,12 @@ const QUICK = TOOLS;
           aria-label="打开工具箱"
           aria-haspopup="dialog"
           aria-expanded="false"
-          class="topbar-icon topbar-icon--mobile tools-btn"
+          class="topbar-icon topbar-icon--mobile swap-btn"
         >
-          <span class="tools-icon tools-icon--grid" aria-hidden="true">
+          <span class="swap-icon swap-icon--main" aria-hidden="true">
             <Icon name="lucide:layout-grid" />
           </span>
-          <span class="tools-icon tools-icon--close" aria-hidden="true">
+          <span class="swap-icon swap-icon--close" aria-hidden="true">
             <Icon name="lucide:x" />
           </span>
         </button>
