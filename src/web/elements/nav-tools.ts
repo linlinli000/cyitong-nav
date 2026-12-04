@@ -108,6 +108,7 @@ class NavTools extends HTMLElement {
     const panel = this.panel;
     if (!panel || panel.hidden || panel.classList.contains('closing')) return;
     panel.classList.add('closing');
+    this.syncExpanded(false);
     // 遮罩立即隐藏，不等动画，免得盖住正在打开的另一抽屉
     if (this.backdrop) this.backdrop.hidden = true;
   }

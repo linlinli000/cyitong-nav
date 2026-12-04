@@ -75,12 +75,6 @@ subs:
         pinyin: chatgpt
         pinyinFirst: chatgpt
         url: https://chatgpt.com
-      - id: claude
-        title: Claude
-        desc: 长文分析、编程与写作能力强
-        pinyin: claude
-        pinyinFirst: claude
-        url: https://claude.ai
       - id: gemini
         title: Gemini
         desc: Google 多模态，长上下文理解
@@ -138,24 +132,12 @@ subs:
         pinyin: kouzi
         pinyinFirst: kz
         url: https://www.coze.cn/
-      - id: manus
-        title: Manus
-        desc: 通用智能体，自主拆解执行复杂任务
-        pinyin: manus
-        pinyinFirst: manus
-        url: https://manus.im
       - id: codex
         title: Codex
         desc: OpenAI 编程智能体，本地云端并行
         pinyin: codex
         pinyinFirst: codex
         url: https://openai.com/codex/
-      - id: claudecode
-        title: Claude Code
-        desc: Anthropic 终端编程智能体
-        pinyin: claudecode
-        pinyinFirst: claudecode
-        url: https://claude.com/product/claude-code
       - id: opencode
         title: OpenCode
         desc: 开源终端编程智能体，任意模型可接
@@ -202,7 +184,7 @@ subs:
         pinyinFirst: mtai
         url: https://metaso.cn/
   - id: media
-    name: AI影像
+    name: AI影音
     links:
       - id: jimeng
         title: 即梦AI
@@ -222,30 +204,9 @@ subs:
         pinyin: hailuoai
         pinyinFirst: hlai
         url: https://hailuoai.com
-      - id: midjourney
-        title: Midjourney
-        desc: AI 图像生成，风格化插画与概念设计
-        pinyin: midjourney
-        pinyinFirst: midjourney
-        url: https://www.midjourney.com
-      - id: sora
-        title: Sora
-        desc: OpenAI 文生视频，电影质感
-        pinyin: sora
-        pinyinFirst: sora
-        url: https://sora.com
       - id: updream
         title: Updream
         desc: B 站 AI 视频创作，画布工作流与技能社区
         pinyin: updream
         pinyinFirst: updream
         url: https://www.updream.cn
-  - id: audio
-    name: AI音频
-    links:
-      - id: suno
-        title: Suno
-        desc: AI 音乐创作，写词作曲成歌
-        pinyin: suno
-        pinyinFirst: suno
-        url: https://suno.com
