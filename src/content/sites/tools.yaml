@@ -102,6 +102,12 @@ subs:
         pinyin: msdn
         pinyinFirst: msdn
         url: https://next.itellyou.cn/
+      - id: digit77
+        title: Digit77
+        desc: Mac/Windows 精品软件与游戏下载
+        pinyin: digit77
+        pinyinFirst: digit77
+        url: https://www.digit77.com/
       - id: kaspersky
         title: 卡巴斯基
         desc: 最强杀毒软件，病毒防护与基础安全
@@ -129,4 +135,10 @@ subs:
         pinyin: qimiaogongjuxiang
         pinyinFirst: qmgjx
         url: https://www.magicalbox.cn/
+      - id: socpk
+        title: SOCPK
+        desc: 极客湾移动芯片性能天梯与数据库
+        pinyin: socpk
+        pinyinFirst: socpk
+        url: https://www.socpk.com/
 

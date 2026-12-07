@@ -128,6 +128,12 @@ subs:
         pinyin: niqueshidejisuanjike
         pinyinFirst: nqsdjsjk
         url: https://www.criwits.top/missing/
+      - id: itxia
+        title: 南大IT侠文档
+        desc: 装机、驱动、校园网等电脑自助教程库
+        pinyin: nandaitxiawendang
+        pinyinFirst: nditxd
+        url: https://www.yuque.com/itxia
       - id: wps
         title: WPS学堂
         desc: 免费学习 WPS/Office 办公技巧

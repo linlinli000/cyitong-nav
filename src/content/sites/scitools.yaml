@@ -142,7 +142,7 @@ subs:
         pinyinFirst: xwwcc
         url: https://chsi.wanfangtech.net/
   - id: stats
-    name: 科研绘图
+    name: 统计与绘图
     links:
       - id: graphpad
         title: GraphPad Prism
@@ -156,6 +156,12 @@ subs:
         pinyin: spss
         pinyinFirst: spss
         url: https://www.ibm.com/cn-zh/products/spss-statistics
+      - id: stata
+        title: Stata
+        desc: 命令驱动的统计软件，流调与计量分析常用
+        pinyin: stata
+        pinyinFirst: stata
+        url: https://www.stata.com/
       - id: origin
         title: Origin
         desc: 科研数据绘图与曲线分析
