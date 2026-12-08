@@ -107,7 +107,7 @@ subs:
     links:
       - id: ithenticate
         title: iThenticate
-        desc: 国际期刊投稿前官方查重
+        desc: 国际期刊投稿常用查重
         pinyin: ithenticate
         pinyinFirst: ithenticate
         url: https://www.ithenticate.com/
@@ -152,7 +152,7 @@ subs:
         url: https://www.graphpad.com/
       - id: spss
         title: SPSS
-        desc: 适用于临床流调、公共卫生数据的多变量分析
+        desc: 统计分析软件，常用于临床流调与公卫数据
         pinyin: spss
         pinyinFirst: spss
         url: https://www.ibm.com/cn-zh/products/spss-statistics
@@ -186,6 +186,12 @@ subs:
         pinyin: coolors
         pinyinFirst: coolors
         url: https://coolors.co/
+      - id: imagej
+        title: ImageJ
+        desc: 开源科研图像分析，WB 与免疫荧光
+        pinyin: imagej
+        pinyinFirst: imagej
+        url: https://imagej.net/
   - id: funding
     name: 基金项目
     links:

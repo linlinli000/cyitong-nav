@@ -84,7 +84,7 @@ subs:
         badge: 镜像
       - id: zlib
         title: Z Library
-        desc: 大型电子书库，免费下载电子书
+        desc: 大型电子书库，免费检索与下载
         pinyin: zlibrary
         pinyinFirst: zlibrary
         url:
@@ -115,7 +115,7 @@ subs:
         url: https://www.medsci.cn/
       - id: msd
         title: 默沙东诊疗手册
-        desc: 权威免费诊疗知识库，全中文覆盖各科室
+        desc: 权威免费诊疗知识库，中文版覆盖各科室
         pinyin: moshadongzhenliaoshouce
         pinyinFirst: msdzlnc
         url: https://www.msdmanuals.cn/

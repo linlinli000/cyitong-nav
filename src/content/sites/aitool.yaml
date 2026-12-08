@@ -32,7 +32,7 @@ subs:
         url: https://kimi.moonshot.cn
       - id: minimax
         title: MiniMax
-        desc: 上海大模型，开源与 Agent 能力
+        desc: 稀宇科技大模型，开源与 Agent 能力
         pinyin: minimax
         pinyinFirst: minimax
         url: https://www.minimaxi.com
@@ -98,7 +98,7 @@ subs:
     links:
       - id: harness
         title: DeepSeek Harness
-        desc: DeepSeek 官方智能体，插件扩展自动干活
+        desc: DeepSeek 官方智能体，插件扩展与任务自动化
         pinyin: deepseekharness
         pinyinFirst: dsh
         url: https://www.deepseek.com/harness/
@@ -111,7 +111,7 @@ subs:
       - id: qoder
         title: Qoder
         desc: 阿里编程智能体平台，任务式开发交付
-        pinyin: qoder tongyilingma
+        pinyin: qoder
         pinyinFirst: qoder
         url: https://qoder.cn
       - id: workbuddy

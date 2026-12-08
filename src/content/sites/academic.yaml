@@ -8,7 +8,7 @@ subs:
     links:
       - id: scholar
         title: 谷歌学术
-        desc: 英文文献检索与引文/被引追踪
+        desc: 学术文献检索与引文/被引追踪
         pinyin: googlescholar
         pinyinFirst: googlescholar
         url: https://scholar.google.com
@@ -157,7 +157,7 @@ subs:
         url: https://www.scidown.cn/
       - id: doaj
         title: DOAJ
-        desc: 开放获取期刊目录，筛可下载期刊
+        desc: 开放获取期刊目录，筛选开放获取期刊
         pinyin: doaj
         pinyinFirst: doaj
         url: https://doaj.org/
@@ -205,7 +205,7 @@ subs:
         url: https://www.cell.com/
       - id: science
         title: Science
-        desc: 国际科研周刊，前沿科研新闻
+        desc: 综合性科研顶刊，前沿研究与论文
         pinyin: science
         pinyinFirst: science
         url: https://www.science.org/
