@@ -182,7 +182,7 @@ const QUICK = TOOLS;
 <!-- 移动端工具箱抽屉：全量工具加底部站内链接。与侧栏同一套机制，普通面板加遮罩，
      不用 <dialog> 的 ::backdrop，它走 top layer 会盖住另一个抽屉 -->
 <nav-tools>
-  <div data-tools-backdrop hidden class="fixed inset-0 z-(--z-overlay) bg-(--scrim)"></div>
+  <div data-tools-backdrop class="scrim fixed inset-0 z-(--z-overlay) bg-(--scrim)"></div>
   <!-- 面板的几何与视觉都在 theme.css：无层规则压过 utility 层，这里挂 class 会被覆盖 -->
   <div data-role="tools-panel" tabindex="-1" hidden>
     <div class="tools-inner flex h-full flex-col">

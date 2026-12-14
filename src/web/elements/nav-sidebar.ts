@@ -12,6 +12,7 @@ const SPY_ANCHOR = 0.18;
 class NavSidebar extends HTMLElement {
   private aside: HTMLElement | null = null;
   private backdrop: HTMLElement | null = null;
+  private drawerShown = false;
   private mobileOpener: HTMLElement | null = null;
   private observer: IntersectionObserver | null = null;
   private sections: HTMLElement[] = [];
@@ -128,7 +129,7 @@ class NavSidebar extends HTMLElement {
   // MARK: - 折叠与展开
 
   private drawerOpen(): boolean {
-    return !!this.backdrop && !this.backdrop.hidden;
+    return this.drawerShown;
   }
 
   // .open 与 aria-expanded 只在这里一起切换
@@ -256,9 +257,10 @@ class NavSidebar extends HTMLElement {
   private openDrawer(): void {
     // 先广播，让已开的工具箱与历史面板收起
     announceOverlayOpen('sidebar');
+    this.drawerShown = true;
     this.aside?.classList.remove('-translate-x-full');
     this.aside?.classList.add('translate-x-0');
-    if (this.backdrop) this.backdrop.hidden = false;
+    this.backdrop?.classList.add('open');
     lockScroll();
     this.setOpenerExpanded(true);
     // 焦点落在抽屉自身（tabindex="-1"）：键盘打开时焦点环在抽屉上，鼠标打开不显环
@@ -266,11 +268,12 @@ class NavSidebar extends HTMLElement {
   }
 
   private closeDrawer(): void {
-    const wasOpen = this.drawerOpen();
+    const wasOpen = this.drawerShown;
+    this.drawerShown = false;
     this.flyout.close(false);
     this.aside?.classList.remove('translate-x-0');
     this.aside?.classList.add('-translate-x-full');
-    if (this.backdrop) this.backdrop.hidden = true;
+    this.backdrop?.classList.remove('open');
     unlockScroll();
     this.setOpenerExpanded(false);
     // 只从打开态关闭时才归还焦点

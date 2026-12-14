@@ -1061,7 +1061,30 @@ header [data-ghost]:hover {
   }
 }
 
-/* MARK: 移动端工具箱抽屉动画（class 驱动，不是 dialog） */
+/* MARK: 抽屉遮罩 */
+.scrim {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--dur-drawer) var(--ease-pop),
+    visibility 0s linear var(--dur-drawer);
+}
+
+.scrim.open {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity var(--dur-drawer) var(--ease-pop),
+    visibility 0s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrim {
+    transition-delay: 0s;
+  }
+}
+
+/* MARK: 移动端工具箱抽屉动画 */
 @keyframes drawer-slide-in {
   from {
     transform: translateX(calc(100% + var(--gutter) * 2));
@@ -1092,7 +1115,7 @@ header [data-ghost]:hover {
     transform: translateX(calc(100% + var(--gutter) * 2));
   }
 }
-/* MARK: 弹窗（nav-dialog 与 nav-quick-add） */
+/* MARK: 弹窗 */
 /* 选项用白卡描边，与全站卡片同一套语言；hover 走中性灰，蓝只留给激活态 */
 @layer components {
   .dlg-list {

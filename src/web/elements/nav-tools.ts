@@ -42,7 +42,6 @@ class NavTools extends HTMLElement {
     if (!this.panel?.classList.contains('closing')) return;
     this.panel.classList.remove('closing');
     this.panel.hidden = true;
-    if (this.backdrop) this.backdrop.hidden = true;
     unlockScroll();
     this.syncExpanded(false);
     this.opener?.focus({ preventScroll: true });
@@ -51,13 +50,13 @@ class NavTools extends HTMLElement {
   /** 让位订阅：其他浮层打开时立即收起，不等退出动画 */
   private unyield: (() => void) | null = null;
 
-  /** 让位场景立即关闭，马上让出层级 */
+  /** 让位场景立即关闭：面板马上让出层级，遮罩自己淡出 */
   private closeImmediately(): void {
     const panel = this.panel;
     if (!panel || panel.hidden) return;
     panel.classList.remove('closing');
     panel.hidden = true;
-    if (this.backdrop) this.backdrop.hidden = true;
+    this.backdrop?.classList.remove('open');
     unlockScroll();
     this.syncExpanded(false);
   }
@@ -90,7 +89,7 @@ class NavTools extends HTMLElement {
     announceOverlayOpen('tools');
     panel.classList.remove('closing');
     panel.hidden = false;
-    if (this.backdrop) this.backdrop.hidden = false;
+    this.backdrop?.classList.add('open');
     // 焦点落在面板自身（tabindex="-1"），避免首个条目出现焦点环
     panel.focus({ preventScroll: true });
     this.syncExpanded(true);
@@ -109,8 +108,7 @@ class NavTools extends HTMLElement {
     if (!panel || panel.hidden || panel.classList.contains('closing')) return;
     panel.classList.add('closing');
     this.syncExpanded(false);
-    // 遮罩立即隐藏，不等动画，免得盖住正在打开的另一抽屉
-    if (this.backdrop) this.backdrop.hidden = true;
+    this.backdrop?.classList.remove('open');
   }
 }
 
