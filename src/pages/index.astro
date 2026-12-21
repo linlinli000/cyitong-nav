@@ -15,7 +15,7 @@ const { categories, searchIndex, totalLinks } = await getSiteData();
 >
   <SearchPanel searchIndex={searchIndex} slot="hero" />
 
-  <main class="cat-list" data-nosnippet>
+  <main id="main-content" class="cat-list" data-nosnippet>
     <h1 class="sr-only">成医通：成都医学院师生第三方导航</h1>
     {categories.map((cat) => <CategoryBlock category={cat} />)}
   </main>

@@ -1,8 +1,10 @@
 ---
 /** 首屏：时钟、站内搜索、快捷磁贴条 */
 import { Icon } from 'astro-icon/components';
-import { placeholderFor } from '../config/search-engines';
+import { ENGINES, placeholderFor } from '../config/search-engines';
 import type { SiteRecord } from '../web/shared/search-utils';
+import { iconEl } from '../web/shared/icons';
+import { escapeHtml } from '../web/shared/html-escape';
 import { quickAddHtml, quickTileHtml } from '../web/quick-bar/quick-tile';
 
 interface Props {
@@ -30,6 +32,9 @@ const quickLinks = QUICK_PICKS.map(([catId, id]) => {
 });
 
 const defaultPlaceholder = placeholderFor('search', 0);
+// SSR 首帧就渲染默认范围标签，JS 连接后只负责更新
+const defaultEngine = ENGINES.search[0];
+const defaultCtxLabel = `${iconEl(defaultEngine.icon, 'h-3.5 w-3.5 shrink-0')}<span>${escapeHtml(defaultEngine.name)}</span>`;
 ---
 
 <section class="hero">
@@ -52,13 +57,16 @@ const defaultPlaceholder = placeholderFor('search', 0);
             data-role="ctx-btn"
             aria-haspopup="listbox"
             aria-expanded="false"
+            aria-controls="nav-search-ctx-menu"
+            aria-label={`搜索范围：${defaultEngine.name}`}
             class="ctx-btn"
           >
-            <span data-role="ctx-label"></span>
+            <span data-role="ctx-label" set:html={defaultCtxLabel}></span>
             <Icon name="lucide:chevron-down" class="ctx-chevron h-3 w-3 shrink-0 opacity-80" aria-hidden="true" />
           </button>
           <div
             data-role="ctx-menu"
+            id="nav-search-ctx-menu"
             role="listbox"
             aria-label="搜索范围与引擎"
             hidden

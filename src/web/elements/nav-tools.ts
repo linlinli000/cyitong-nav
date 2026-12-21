@@ -5,11 +5,13 @@
  */
 import { lockScroll, unlockScroll } from '../scroll-lock';
 import { announceOverlayOpen, isDialogEsc, onOverlayOpen } from '../overlay';
+import { createFocusTrap, type FocusTrap } from '../focus-trap';
 
 class NavTools extends HTMLElement {
   private panel: HTMLElement | null = null;
   private backdrop: HTMLElement | null = null;
   private opener: HTMLElement | null = null;
+  private trap: FocusTrap | null = null;
 
   private isOpen(): boolean {
     return this.panel ? !this.panel.hidden : false;
@@ -42,6 +44,7 @@ class NavTools extends HTMLElement {
     if (!this.panel?.classList.contains('closing')) return;
     this.panel.classList.remove('closing');
     this.panel.hidden = true;
+    this.trap?.deactivate();
     unlockScroll();
     this.syncExpanded(false);
     this.opener?.focus({ preventScroll: true });
@@ -56,6 +59,7 @@ class NavTools extends HTMLElement {
     if (!panel || panel.hidden) return;
     panel.classList.remove('closing');
     panel.hidden = true;
+    this.trap?.deactivate();
     this.backdrop?.classList.remove('open');
     unlockScroll();
     this.syncExpanded(false);
@@ -64,6 +68,7 @@ class NavTools extends HTMLElement {
   connectedCallback(): void {
     this.panel = this.querySelector<HTMLElement>('[data-role="tools-panel"]');
     this.backdrop = this.querySelector<HTMLElement>('[data-tools-backdrop]');
+    if (this.panel) this.trap = createFocusTrap(this.panel);
     document.addEventListener('click', this.onDocClick);
     document.addEventListener('keydown', this.onDocKeydown);
     this.unyield = onOverlayOpen('tools', () => this.closeImmediately());
@@ -73,6 +78,7 @@ class NavTools extends HTMLElement {
   }
 
   disconnectedCallback(): void {
+    this.trap?.deactivate();
     document.removeEventListener('click', this.onDocClick);
     document.removeEventListener('keydown', this.onDocKeydown);
     this.unyield?.();
@@ -90,6 +96,7 @@ class NavTools extends HTMLElement {
     panel.classList.remove('closing');
     panel.hidden = false;
     this.backdrop?.classList.add('open');
+    this.trap?.activate();
     // 焦点落在面板自身（tabindex="-1"），避免首个条目出现焦点环
     panel.focus({ preventScroll: true });
     this.syncExpanded(true);
@@ -99,6 +106,7 @@ class NavTools extends HTMLElement {
   private syncExpanded(expanded: boolean): void {
     document.querySelectorAll('[data-role="tools-open"]').forEach((btn) => {
       btn.setAttribute('aria-expanded', String(expanded));
+      btn.setAttribute('aria-label', expanded ? '关闭工具箱' : '打开工具箱');
     });
   }
 

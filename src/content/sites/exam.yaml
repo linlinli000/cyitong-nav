@@ -96,8 +96,8 @@ subs:
       - id: ucc
         title: 外研社·国才杯
         desc: 外研社演讲/写作/阅读等英语赛事
-        pinyin: "waiyanshe·guocaibei"
-        pinyinFirst: "wys·gcb"
+        pinyin: waiyansheguocaibei
+        pinyinFirst: wysgcb
         url: https://ucc.fltrp.com
       - id: neccs
         title: 全国大学生英语竞赛

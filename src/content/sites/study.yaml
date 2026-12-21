@@ -39,6 +39,12 @@ subs:
   - id: tools
     name: 网课工具/题库
     links:
+      - id: daxuesoutijiang
+        title: 大学搜题酱
+        desc: 浏览器插件，截图搜题、视频倍速与答题辅助
+        pinyin: daxuesoutijiang
+        pinyinFirst: dxstj
+        url: https://www.daxuesoutijiang.com/
       - id: ocs
         title: OCS网课助手
         desc: 网课辅助油猴脚本，支持多学习平台
@@ -117,7 +123,7 @@ subs:
         title: 默沙东诊疗手册
         desc: 权威免费诊疗知识库，中文版覆盖各科室
         pinyin: moshadongzhenliaoshouce
-        pinyinFirst: msdzlnc
+        pinyinFirst: msdzlsc
         url: https://www.msdmanuals.cn/
   - id: skills
     name: 技能拓展

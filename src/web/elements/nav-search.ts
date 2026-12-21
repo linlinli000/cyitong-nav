@@ -200,6 +200,7 @@ class NavSearch extends HTMLElement {
     if (!this.ctxLabel) return;
     if (this.scope === 'site') {
       this.ctxLabel.innerHTML = `${iconEl('logo', 'h-3.5 w-3.5 shrink-0')}<span>站内</span>`;
+      this.ctxBtn?.setAttribute('aria-label', '搜索范围：站内');
       return;
     }
     // 标签只显示引擎与类型，范围交给菜单和占位符；没有类型时显示引擎名
@@ -207,6 +208,7 @@ class NavSearch extends HTMLElement {
     const mode = engine.modes?.[this.modeIdx];
     const text = mode?.label ?? engine.name;
     this.ctxLabel.innerHTML = `${iconEl(engine.icon, 'h-3.5 w-3.5 shrink-0')}<span>${escapeHtml(text)}</span>`;
+    this.ctxBtn?.setAttribute('aria-label', `搜索范围：${text}`);
   }
 
   private renderCtxMenu(): void {

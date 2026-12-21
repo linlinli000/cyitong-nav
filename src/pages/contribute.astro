@@ -41,7 +41,7 @@ const MAILTO = `mailto:${MAIL}?subject=${encodeURIComponent('成医通反馈')}&
   categories={categories}
   totalLinks={totalLinks}
 >
-  <main class="py-6">
+  <main id="main-content" class="py-6">
     <div class="doc-layout">
     <article class="doc-page">
       <header class="doc-hero">
@@ -131,8 +131,8 @@ const MAILTO = `mailto:${MAIL}?subject=${encodeURIComponent('成医通反馈')}&
               <code>id</code> 一致。
             </li>
             <li>
-              <strong>本地校验</strong>：执行 <code>npm run build</code>，构建期会拦下图标缺失、id
-              重复、搜索字段缺失、url 缺少协议头等问题，并指出对应链接。
+              <strong>本地校验</strong>：执行 <code>npm run accept</code>，会拦下图标缺失、id
+              重复、搜索字段缺失、url 协议不在白名单等问题，并指出对应链接。
             </li>
             <li><strong>发 Pull Request</strong>：构建通过后提交，维护者确认后合并上线。</li>
           </ol>

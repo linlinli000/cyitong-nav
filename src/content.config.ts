@@ -6,14 +6,34 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { iconPath } from './web/shared/icon-path';
 
-const CATEGORY_IDS = ['campus', 'study', 'exam', 'academic', 'scitools', 'aitool', 'tools'] as const;
+const SITES_DIR = fileURLToPath(new URL('./content/sites', import.meta.url));
 
-const absoluteUrl = z.string().refine((s) => /^[a-z][a-z0-9+.-]*:\/\//i.test(s), {
-  message: 'url 必须是带 scheme 的绝对地址（如 https:// 或 alipays://）',
-});
+/** 一级分类以 YAML 文件名为唯一真源，新增文件即新增分类 */
+const CATEGORY_IDS = readdirSync(SITES_DIR)
+  .filter((file) => file.endsWith('.yaml'))
+  .map((file) => file.replace(/\.yaml$/, ''))
+  .sort() as [string, ...string[]];
+if (!CATEGORY_IDS.length) throw new Error('[content] src/content/sites 下没有分类 YAML');
+
+/** 只放行 http(s) 与明确需要的应用协议，避免 javascript:// 等危险 scheme 混入 */
+const ALLOWED_PROTOCOLS = new Set(['http:', 'https:', 'alipays:']);
+const absoluteUrl = z.string().refine(
+  (s) => {
+    try {
+      const url = new URL(s);
+      if (!ALLOWED_PROTOCOLS.has(url.protocol)) return false;
+      if (url.protocol === 'http:' || url.protocol === 'https:') return Boolean(url.hostname);
+      return true;
+    } catch {
+      return false;
+    }
+  },
+  { message: 'url 仅支持 http(s) 或白名单应用协议（如 alipays://）' },
+);
 
 /** 入口条目：label 必填，无缺省值 */
 const entrySchema = z.object({
@@ -27,8 +47,8 @@ const linkBaseSchema = z.object({
   id: z.string().regex(/^[a-z0-9]+$/i, '链接 id 需与图标文件名一致（小写字母/数字）'),
   title: z.string().min(1),
   desc: z.string().max(40).optional(),
-  pinyin: z.string().min(1, 'pinyin 必填：漏写这条链接搜不到'),
-  pinyinFirst: z.string().min(1, 'pinyinFirst 必填：漏写这条链接搜不到'),
+  pinyin: z.string().regex(/^[a-z]+$/, 'pinyin 必填且只允许小写字母'),
+  pinyinFirst: z.string().regex(/^[a-z]+$/, 'pinyinFirst 必填且只允许小写字母'),
   url: z.union([
     absoluteUrl,
     z.array(entrySchema).min(2, '多入口列表至少两条；只有一条时直接写成字符串'),

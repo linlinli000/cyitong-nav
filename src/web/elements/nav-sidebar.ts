@@ -4,6 +4,7 @@ import { lockScroll, unlockScroll } from '../scroll-lock';
 import { announceOverlayOpen, isDialogEsc, onOverlayOpen } from '../overlay';
 import { BREAKPOINT_LG } from '../shared/breakpoints';
 import { scrollBehavior } from '../motion';
+import { createFocusTrap, type FocusTrap } from '../focus-trap';
 import type { NavCatTabs } from './nav-cat-tabs';
 
 /** 滚动高亮的判定线：视口高度的 18% */
@@ -20,9 +21,11 @@ class NavSidebar extends HTMLElement {
 
   private flyout = new SidebarFlyout(this, () => this.isCollapsed());
   private mqLg: MediaQueryList | null = null;
+  private trap: FocusTrap | null = null;
 
   private onMqLgChange = (e: MediaQueryListEvent): void => {
     if (e.matches && this.drawerOpen()) this.closeDrawer();
+    else this.syncDrawerSemantics();
   };
 
   private onDocClick = (e: MouseEvent): void => {
@@ -99,15 +102,18 @@ class NavSidebar extends HTMLElement {
   connectedCallback(): void {
     this.aside = this.querySelector('#sidebar');
     this.backdrop = this.querySelector('[data-sidebar-backdrop]');
+    if (this.aside) this.trap = createFocusTrap(this.aside);
 
     this.initCollapse();
     this.initSpy();
     this.initDrawer();
     this.initFlyout();
     this.syncToggleState();
+    this.syncDrawerSemantics();
   }
 
   disconnectedCallback(): void {
+    this.trap?.deactivate();
     this.observer?.disconnect();
     this.mqLg?.removeEventListener('change', this.onMqLgChange);
     document.removeEventListener('click', this.onDocClick);
@@ -254,6 +260,33 @@ class NavSidebar extends HTMLElement {
     this.addEventListener('click', this.onSubLinkClick);
   }
 
+  /** 关闭的移动抽屉不可聚焦、不可被读屏访问；桌面侧栏常驻，不加模态语义 */
+  private syncDrawerSemantics(): void {
+    const aside = this.aside;
+    if (!aside) return;
+    if (window.innerWidth >= BREAKPOINT_LG) {
+      aside.removeAttribute('inert');
+      aside.removeAttribute('aria-hidden');
+      aside.removeAttribute('role');
+      aside.removeAttribute('aria-modal');
+      aside.removeAttribute('aria-label');
+      return;
+    }
+    if (this.drawerShown) {
+      aside.removeAttribute('inert');
+      aside.removeAttribute('aria-hidden');
+      aside.setAttribute('role', 'dialog');
+      aside.setAttribute('aria-modal', 'true');
+      aside.setAttribute('aria-label', '分类导航');
+      return;
+    }
+    aside.setAttribute('inert', '');
+    aside.setAttribute('aria-hidden', 'true');
+    aside.removeAttribute('role');
+    aside.removeAttribute('aria-modal');
+    aside.removeAttribute('aria-label');
+  }
+
   private openDrawer(): void {
     // 先广播，让已开的工具箱与历史面板收起
     announceOverlayOpen('sidebar');
@@ -261,6 +294,8 @@ class NavSidebar extends HTMLElement {
     this.aside?.classList.remove('-translate-x-full');
     this.aside?.classList.add('translate-x-0');
     this.backdrop?.classList.add('open');
+    this.syncDrawerSemantics();
+    this.trap?.activate();
     lockScroll();
     this.setOpenerExpanded(true);
     // 焦点落在抽屉自身（tabindex="-1"）：键盘打开时焦点环在抽屉上，鼠标打开不显环
@@ -274,8 +309,12 @@ class NavSidebar extends HTMLElement {
     this.aside?.classList.remove('translate-x-0');
     this.aside?.classList.add('-translate-x-full');
     this.backdrop?.classList.remove('open');
-    unlockScroll();
+    if (wasOpen) {
+      this.trap?.deactivate();
+      unlockScroll();
+    }
     this.setOpenerExpanded(false);
+    this.syncDrawerSemantics();
     // 只从打开态关闭时才归还焦点
     if (wasOpen) this.mobileOpener?.focus({ preventScroll: true });
   }
@@ -283,6 +322,7 @@ class NavSidebar extends HTMLElement {
   private setOpenerExpanded(expanded: boolean): void {
     document.querySelectorAll('[data-mobile-nav-open]').forEach((btn) => {
       btn.setAttribute('aria-expanded', String(expanded));
+      btn.setAttribute('aria-label', expanded ? '关闭菜单' : '打开菜单');
     });
   }
 }

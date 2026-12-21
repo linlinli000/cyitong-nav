@@ -67,9 +67,9 @@ class NavQuickAdd extends HTMLElement {
 
   connectedCallback(): void {
     this.innerHTML = `
-      <dialog class="m-auto w-[min(90vw,24rem)] rounded-(--r-xl) border border-line bg-float p-5 text-ink shadow-(--shadow-menu) backdrop:bg-(--scrim)">
+      <dialog class="m-auto w-[min(90vw,24rem)] rounded-(--r-xl) border border-line bg-float p-5 text-ink shadow-(--shadow-menu) backdrop:bg-(--scrim)" aria-labelledby="quick-add-title">
         <div class="flex items-center justify-between gap-4">
-          <h3 data-role="heading" class="text-base">添加快捷方式</h3>
+          <h3 id="quick-add-title" data-role="heading" class="text-base">添加快捷方式</h3>
           <button type="button" data-role="close" class="shrink-0 text-muted transition-colors hover:text-ink" aria-label="关闭">
             ${iconEl('x', 'h-5 w-5')}
           </button>

@@ -8,10 +8,19 @@
     "dev": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "check": "astro check"
+    "check": "astro check",
+    "check-content": "node scripts/check-content.mjs",
+    "check-dist": "node scripts/check-dist.mjs",
+    "check-contracts": "node scripts/check-contracts.mjs",
+    "check-perf": "node scripts/check-perf.mjs",
+    "check-browser": "node scripts/check-browser.mjs",
+    "accept": "node scripts/accept.mjs"
+  },
+  "engines": {
+    "node": ">=22.23.4"
   },
   "dependencies": {
-    "astro": "^7.2.0",
+    "astro": "^7.5.2",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
@@ -21,6 +30,10 @@
     "@types/qrcode": "^1.5.5",
     "astro-icon": "^1.2.0",
     "tailwindcss": "^4.3.3",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
   }
 }

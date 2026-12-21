@@ -38,7 +38,11 @@
 
 ### 3. 校验
 
-`npm run build` 会拦下：图标缺失、同一分类 id 重复、漏 pinyin、url 无协议头、入口列表不规范、qr 与多入口冲突、schema 外字段、新增一级分类缺 `order`。
+`npm run build` 会拦下：图标缺失、同一分类 id 重复、漏 pinyin、url 协议不在白名单（仅 http(s) 与 alipays://）、入口列表不规范、qr 与多入口冲突、schema 外字段、一级分类 id 与文件名不一致、`order` 重复。
+
+`npm run accept` 还会跑内容完整性、构建产物、契约、性能与真实浏览器门禁。
+
+新增一级分类：在 `src/content/sites/` 新建 `<id>.yaml`，`id` 与文件名一致，`order` 不重复；分类枚举由文件名自动派生，`icon` 可写语义键或 lucide 图标名。
 
 构建通过后在 GitHub 提 PR；<https://nav.cyitong.top/contribute/> 是面向投稿者的简版说明。
 
@@ -48,7 +52,10 @@
 npm install
 npm run dev       # 开发预览 → http://localhost:4321
 npm run build     # 类型检查 + 构建（改数据/代码后必跑）
+npm run accept    # 完整门禁（含真实浏览器检查）
 ```
+
+需要 Node ≥ 22.23.4。
 
 ## 目录结构
 
@@ -59,6 +66,7 @@ public/
 ├── fonts/              # 自托管字体
 └── logo.svg favicon.ico og.png robots.txt _headers ...
 
+scripts/                # accept 门禁脚本
 src/
 ├── content.config.ts    # 数据 schema + 构建期校验
 ├── content/sites/*.yaml # 唯一内容数据源（7 个分类，贡献者编辑）
@@ -81,9 +89,9 @@ src/
     │   ├── icons.ts         # 运行期图标名 + iconEl
     │   ├── icon-path.ts     # 图标路径约定
     │   └── html-escape / breakpoints / site-icon
-    └── *.ts             # DOM 增强（link-tip / header-dropdown / scroll-lock / storage…）
+    └── *.ts             # DOM 增强（link-tip / header-dropdown / scroll-lock / focus-trap / storage…）
 ```
 
 ## 技术栈与部署
 
-Astro 7 纯静态站（Content Layer + Zod v4）+ Tailwind CSS v4 + 原生 TypeScript Web Components。部署只需把 `npm run build` 产出的 `dist/` 托管到任意静态平台。
+Astro 7 纯静态站（Content Layer + Zod v4）+ Tailwind CSS v4 + 原生 TypeScript Web Components。部署把 `npm run build` 产出的 `dist/` 托管到静态平台；缓存策略写在 `public/_headers`，需平台支持该文件（如 Cloudflare Pages / Netlify），其他平台需在控制台配置等价缓存与安全头。

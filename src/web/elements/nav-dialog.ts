@@ -38,11 +38,11 @@ class NavDialog extends HTMLElement {
 
   connectedCallback(): void {
     this.innerHTML = `
-      <dialog class="m-auto w-[min(90vw,22rem)] rounded-(--r-xl) border border-line bg-float p-5 text-ink shadow-(--shadow-menu) backdrop:bg-(--scrim)">
+      <dialog class="m-auto w-[min(90vw,22rem)] rounded-(--r-xl) border border-line bg-float p-5 text-ink shadow-(--shadow-menu) backdrop:bg-(--scrim)" aria-labelledby="nav-dialog-title">
         <div class="flex items-center justify-between gap-4">
           <div class="flex min-w-0 items-center gap-2">
             <img data-role="icon" alt="" hidden class="h-6 w-6 shrink-0 rounded-(--r-sm) object-contain">
-            <h3 data-role="title" class="truncate text-base"></h3>
+            <h3 id="nav-dialog-title" data-role="title" class="truncate text-base">链接入口</h3>
           </div>
           <button type="button" data-role="close" class="shrink-0 text-muted transition-colors hover:text-ink" aria-label="关闭">
             ${iconEl('x', 'h-5 w-5')}

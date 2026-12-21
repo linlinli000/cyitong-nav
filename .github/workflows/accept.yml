@@ -1,0 +1,21 @@
+name: accept
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  accept:
+    runs-on: ubuntu-latest
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run accept
+      - run: npm audit --omit=dev

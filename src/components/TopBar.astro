@@ -31,6 +31,7 @@ const QUICK = TOOLS;
         data-mobile-nav-open
         aria-label="打开菜单"
         aria-expanded="false"
+        aria-controls="sidebar"
         class="topbar-icon topbar-icon--mobile menu-btn"
       >
         <span class="menu-bar" aria-hidden="true"></span>
@@ -118,6 +119,7 @@ const QUICK = TOOLS;
           title="搜索历史"
           aria-haspopup="dialog"
           aria-expanded="false"
+          aria-controls="topbar-history"
           class="topbar-icon swap-btn"
         >
           <span class="swap-icon swap-icon--main" aria-hidden="true">
@@ -153,6 +155,7 @@ const QUICK = TOOLS;
           aria-label="打开工具箱"
           aria-haspopup="dialog"
           aria-expanded="false"
+          aria-controls="tools-panel"
           class="topbar-icon topbar-icon--mobile swap-btn"
         >
           <span class="swap-icon swap-icon--main" aria-hidden="true">
@@ -168,7 +171,15 @@ const QUICK = TOOLS;
 </header>
 
 <!-- 搜索历史浮层：默认引擎搜索，tab 切到站内、社区、文献各自独立的历史 -->
-<div class="topbar-history" data-topbar-history tabindex="-1" hidden>
+<div
+  class="topbar-history"
+  id="topbar-history"
+  role="dialog"
+  aria-label="搜索历史"
+  data-topbar-history
+  tabindex="-1"
+  hidden
+>
   <div class="history-head">
     <span>搜索历史</span>
     <span class="history-actions">
@@ -184,7 +195,15 @@ const QUICK = TOOLS;
 <nav-tools>
   <div data-tools-backdrop class="scrim fixed inset-0 z-(--z-overlay) bg-(--scrim)"></div>
   <!-- 面板的几何与视觉都在 theme.css：无层规则压过 utility 层，这里挂 class 会被覆盖 -->
-  <div data-role="tools-panel" tabindex="-1" hidden>
+  <div
+    data-role="tools-panel"
+    id="tools-panel"
+    role="dialog"
+    aria-modal="true"
+    aria-label="工具箱"
+    tabindex="-1"
+    hidden
+  >
     <div class="tools-inner flex h-full flex-col">
       <div class="tools-head">
         <span class="drawer-title">工具箱</span>
@@ -212,6 +231,8 @@ const QUICK = TOOLS;
                       alt=""
                       aria-hidden="true"
                       loading="lazy"
+                      width="24"
+                      height="24"
                       class="h-6 w-6 shrink-0 rounded-(--r-sm) object-contain"
                     />
                     <span class="max-w-full min-w-0 truncate text-center">{item.name}</span>

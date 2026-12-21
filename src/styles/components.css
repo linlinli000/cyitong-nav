@@ -5,7 +5,11 @@
   max-height: 0;
   overflow: hidden;
   opacity: 0;
-  transition: max-height var(--dur-card) var(--ease-pop), opacity var(--dur-base) var(--ease-pop);
+  visibility: hidden;
+  transition:
+    max-height var(--dur-card) var(--ease-pop),
+    opacity var(--dur-base) var(--ease-pop),
+    visibility 0s linear var(--dur-card);
 }
 
 /* 侧栏滚动区不显示滚动条 */
@@ -97,8 +101,7 @@ nav-theme-toggle [data-icon='sun'] {
 
 nav-sidebar .sidebar-cat-toggle:hover,
 nav-sidebar .sub-link:hover,
-nav-sidebar .footer-link:hover,
-header [data-ghost]:hover {
+nav-sidebar .footer-link:hover {
   background: var(--color-tint);
   color: var(--color-ink);
 }
@@ -240,6 +243,7 @@ header [data-ghost]:hover {
 .sidebar-flyout .sidebar-sub {
   max-height: none;
   opacity: 1;
+  visibility: visible;
   overflow: visible;
   padding-top: 5px;
 }

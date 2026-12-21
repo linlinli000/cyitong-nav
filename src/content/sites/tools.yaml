@@ -36,8 +36,8 @@ subs:
       - id: gaodingps
         title: 稿定
         desc: 浏览器在线 PS，修图抠图调色
-        pinyin: zaixianps
-        pinyinFirst: zxps
+        pinyin: gaoding
+        pinyinFirst: gd
         url: https://ps.gaoding.com/
       - id: canva
         title: 可画
@@ -105,8 +105,8 @@ subs:
       - id: digit77
         title: Digit77
         desc: Mac/Windows 精品软件与游戏下载
-        pinyin: digit77
-        pinyinFirst: digit77
+        pinyin: digit
+        pinyinFirst: digit
         url: https://www.digit77.com/
       - id: kaspersky
         title: 卡巴斯基
